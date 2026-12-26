@@ -6,6 +6,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme.dart';
 import '../../../app/widgets.dart';
 import '../../../core/utils/time_utils.dart';
+import '../../compare/ui/compare_screen.dart';
 import '../../guide/trip_guide.dart';
 import '../../live/ui/live_transit.dart';
 import '../../places/data/place.dart';
@@ -97,6 +98,7 @@ class TomorrowScreen extends ConsumerWidget {
                 _shortcut(Icons.near_me_outlined, 'Nearby stops', () => showNearbyStops(context)),
                 _shortcut(Icons.train_outlined, 'Local trains', () => showLocalTrains(context)),
                 _shortcut(Icons.sensors, 'Live transit', () => openLiveTransit(context)),
+                _shortcut(Icons.compare_arrows, 'Compare trips', () => openCompareTrips(context)),
               ],
             ),
             if (ref.watch(prefsProvider.select((p) => p.prefetchNearby)))

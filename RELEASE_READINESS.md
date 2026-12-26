@@ -1,6 +1,16 @@
-# Kal Route 1.2.0 release readiness
+# Kal Route 1.2.1 release readiness
 
 **On-demand release · 26 December 2026**
+
+## Trip comparisons in v1.2.1
+
+Version 1.2.1 (Android code 10201) adds **Plan → Compare trips**. The public build uses the same timetable and on-demand transit checks as v1.2.0. Automatic vehicle updates remain disabled by default.
+
+The local Android test used a public Esplanade pin on a Xiaomi. All three individual trips and six visit orders returned results. The test opened a journey and advanced a stop manually. It did not sample a new GPS location. Mobile Chrome tests used a simulated Esplanade origin at 320 and 390 pixels wide. The local suite passed 334 tests with the Kolkata timetable ZIP.
+
+The phone test build uses a separate debug key. The release workflow checks the public signing certificate before publishing. Only the signed [GitHub release APK](https://github.com/abhranilp1998/kal-route/releases/latest) can update earlier GitHub builds in place.
+
+## Previous release checks for v1.2.0
 
 For v1.2.0 the built-in planner uses the reviewed schedule. [India transit checks](research/india-live.md) use rider-initiated searches. Matching automatic updates to the full Kolkata network still requires a separate authorized feed. The final local analysis passed along with 326 Flutter tests including the timetable ZIP and 52 offline Python tests. Optimized Chrome checks exercised Delhi bus positions and the Kolkata Esplanade timetable.
 

@@ -5,7 +5,15 @@
 [![Latest release](https://img.shields.io/github/v/release/abhranilp1998/kal-route)](https://github.com/abhranilp1998/kal-route/releases/latest)
 [![Web demo](https://img.shields.io/badge/web-GitHub%20Pages-blue)](https://abhranilp1998.github.io/kal-route/)
 
-Kal Route plans Kolkata journeys for today and tomorrow on Android and the web. Version 1.2.0 adds India-wide transit lookups, foreground journey guidance, suburban train checks and personal map markers. See [release checks and provider setup](RELEASE_READINESS.md).
+Kal Route plans Kolkata journeys for today and tomorrow on Android and the web. Version 1.2.1 adds trip comparisons alongside India-wide transit lookups, foreground journey guidance, suburban train checks and personal map markers. See [release checks and provider setup](RELEASE_READINESS.md).
+
+## Compare trips
+
+1. Open **Plan → Compare trips**. Choose **Place or pin** or tap **Use my location** for a single reading. Add up to three destinations, or select **Use Kolkata outing** for South City Mall, Gariahat Market and Park Street Metro.
+2. Choose **Separate trips** to see routes to each destination from the same start. Choose **All orders** for one outing. Set the time to spend at each place and when you want to reach the last stop. Three destinations give six possible orders.
+3. Set your priority and adjust **Walking, delays & transfers**. Select **Compare routes** or **Compare 6 orders**. Open a route or leg to see its stops and start a journey. Return to the comparison for the next leg.
+
+Times come from the timetable. The outing total includes the last visit and excludes a return trip. Walking speed and road delays are planning estimates. The comparison leaves saved places and trips unchanged.
 
 ## Check a bus in India
 
