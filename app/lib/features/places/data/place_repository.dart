@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/geo/coordinates.dart';
+import '../../plan/data/trip.dart';
 import 'place.dart';
 
 class PlaceRepository {
@@ -32,12 +34,41 @@ class PlaceRepository {
 
   /// Inserts (id == 0) or updates; returns the saved place with its id.
   Future<Place> save(Place p) async {
+    if (!validCoordinates(p.lat, p.lng)) throw ArgumentError('Invalid place coordinates');
     if (p.id == 0) {
       final id = await _db.into(_db.places).insert(_toCompanion(p));
       return p.copyWith(id: id);
     }
-    await _db.into(_db.places).insertOnConflictUpdate(_toCompanion(p));
-    return p;
+    return _db.transaction(() async {
+      final before = await byId(p.id);
+      if (before == null) throw StateError('This place has been deleted.');
+      await (_db.update(_db.places)..where((r) => r.id.equals(p.id))).write(_toCompanion(p));
+      // A route from the old pin must never be shown for the new one. Keep
+      // the arrival target so the trip can be refreshed after moving a pin.
+      // A planned break also names its saved place in the cached timeline.
+      // Renaming a stop must not leave that old name in the directions.
+      final moved = before.lat != p.lat || before.lng != p.lng;
+      if (moved || before.name != p.name) {
+        await (_db.update(_db.trips)..where(
+              (t) =>
+                  (moved
+                      ? t.fromPlaceId.equals(p.id) | t.toPlaceId.equals(p.id) | t.viaPlaceId.equals(p.id)
+                      : t.viaPlaceId.equals(p.id)) &
+                  t.status.isInValues([TripStatus.planned, TripStatus.notified]),
+            ))
+            .write(
+              const TripsCompanion(
+                status: Value(TripStatus.planned),
+                routeJson: Value(null),
+                routeFetchedAt: Value(null),
+                routeSource: Value(null),
+                leaveAt: Value(null),
+                bufferMinutes: Value(0),
+              ),
+            );
+      }
+      return p;
+    });
   }
 
   /// Deleting a place also deletes its trips (ON DELETE CASCADE).

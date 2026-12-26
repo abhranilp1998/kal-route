@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+  <title>Kal Route</title>
+  <rect width="128" height="128" fill="#111315"/>
+  <!-- The two stations and north-east arrow stay inside the maskable safe circle. -->
+  <g stroke="#F2B84B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M41 47V94 M41 73L88 38 M64 38H88V62 M56 62L82 85"/>
+    <g stroke-width="7.5" fill="#111315">
+      <circle cx="41" cy="38" r="9"/>
+      <circle cx="88" cy="90" r="9"/>
+    </g>
+  </g>
+</svg>

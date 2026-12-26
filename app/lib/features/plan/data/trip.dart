@@ -8,6 +8,8 @@ class Trip {
     required this.date,
     required this.fromPlaceId,
     required this.toPlaceId,
+    this.viaPlaceId,
+    this.breakMinutes = 0,
     required this.arriveBy,
     this.status = TripStatus.planned,
     this.leaveAt,
@@ -21,6 +23,12 @@ class Trip {
   DateTime date; // the day of the trip (date only)
   int fromPlaceId;
   int toPlaceId;
+  int? viaPlaceId;
+  int breakMinutes;
+  bool get validBreak => viaPlaceId == null
+      ? breakMinutes == 0
+      : viaPlaceId != fromPlaceId && viaPlaceId != toPlaceId && breakMinutes >= 5 && breakMinutes <= 120;
+
   DateTime arriveBy; // "College at 10"
   TripStatus status;
   DateTime? leaveAt; // route departure minus bufferMinutes

@@ -1,58 +1,70 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
-
-  <!-- iOS meta tags & icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111315">
+  <meta name="description" content="Plan a Kolkata trip for today or tomorrow. Compare routes and find when to leave.">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="commute_planner">
+  <meta name="apple-mobile-web-app-title" content="Kal Route">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>commute_planner</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Kal Route</title>
+  <style>
+    html, body { margin:0; background:#111315; color:#ecedee; color-scheme:dark }
+    #choices, #loading { color:#ecedee; background:#111315; font: 16px/1.45 system-ui,sans-serif }
+    #choices { border:0; width:100%; height:100%; max-width:none; max-height:none; padding:0; margin:0; overflow:auto }
+    #choices::backdrop { background:#111315 }
+    #choices main, #loading { box-sizing:border-box; max-width:470px; margin:auto; padding:clamp(18px,6vh,72px) 22px max(26px,env(safe-area-inset-bottom)) }
+    #choices header { display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px }
+    #choices img { border-radius:11px }
+    #choices h1 { margin:24px 0 10px; max-width:18ch; font-size:clamp(27px,7.6vw,34px); letter-spacing:-.03em; line-height:1.14 }
+    #choices p { color:#b5bbc2; font-size:14px; margin:8px 0 20px }
+    #choices .choice, #loading button { background:#1b1e21; color:#ecedee; cursor:pointer; border:1px solid #363b40; text-decoration:none; text-align:left; box-sizing:border-box; padding:15px 16px; border-radius:16px; font:inherit; font-weight:650; display:block; margin-top:12px; width:100%; min-height:52px }
+    #choices .choice::after { content:'›'; float:right; font-size:24px; line-height:20px }
+    #choices .choice span { display:inline-block; width:90%; vertical-align:top }
+    #choices small { display:block; margin-top:4px; color:#bec4cb; font-size:14px; font-weight:400; line-height:1.4 }
+    #choices #install { background:#f2b84b; color:#1a1405; border-color:#f2b84b }
+    #choices #install small { color:#423110 }
+    #choices #install:disabled { opacity:.75; cursor:wait }
+    #choices [hidden] { display:none }
+    #choices #message:not(:empty) { margin:12px 0; padding:12px; background:#24282d; border-radius:12px; font-size:15px }
+    #choices details { margin-top:12px; color:#d7dbde; font-size:14px }
+    #choices summary { cursor:pointer; color:#f2b84b; padding:14px 0; font-weight:600 }
+    #choices ol { margin:0; padding-left:22px }
+    #choices li { margin-bottom:8px }
+    #choices h1:focus { outline:none }
+    #choices :focus-visible:not(h1) { outline:3px solid #75aeff; outline-offset:3px }
+  </style>
+  <script src="install.js" defer></script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+  <noscript>Enable JavaScript to plan your commute with Kal Route.</noscript>
+  <dialog id="choices" aria-labelledby="choice-title">
+    <main>
+      <header><img src="icons/Icon-192.png" width="42" height="42" alt="">Kal Route</header>
+      <h1 id="choice-title" tabindex="-1" autofocus>Plan your Kolkata commute</h1>
+      <p id="intro">Tell us when you need to arrive. We’ll show you when to leave.</p>
+      <button class="choice" id="install"><span>Install web app<small>Open from your phone’s app list. Uses browser storage.</small></span></button>
+      <div id="message" role="status"></div>
+      <button class="choice" id="verify" hidden>Check installation</button>
+      <button class="choice" id="browse"><span>Use in browser<small>Low on space? Start without installing.</small></span></button>
+      <a class="choice" href="https://github.com/abhranilp1998/kal-route/releases/latest" target="_blank" rel="noopener noreferrer"><span>Get the Android app<small>View the latest APK release for nightly notifications.</small></span></a>
+      <details id="help">
+        <summary>How to install on Android</summary>
+        <ol>
+          <li>Open this page in Chrome and tap <b>Install web app</b>. In Chrome’s menu, choose <b>Install</b> if offered.</li>
+          <li>Confirm <b>Install app</b>. Cancel any <b>Create shortcut</b> or 1 × 1 home screen prompt. If installation fails, check Google Play is signed in, then retry in Chrome.</li>
+          <li>Check Android Settings → Apps for Kal Route. Launch it from the app list in its own window.</li>
+        </ol>
+      </details>
+      <p>Saved trips stay in this browser. The native Android app has separate storage. New routes and live checks need internet.</p>
+    </main>
+  </dialog>
+  <div id="loading" role="status" hidden>Opening Kal Route…</div>
 </body>
 </html>

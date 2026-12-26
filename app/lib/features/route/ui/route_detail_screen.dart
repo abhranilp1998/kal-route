@@ -1,13 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme.dart';
 import '../../../app/widgets.dart';
 import '../../../core/utils/time_utils.dart';
+import '../../places/data/place.dart';
+import '../../journey/ui/journey_screen.dart';
 import '../../plan/data/trip_planner.dart';
+import '../../plan/ui/route_options.dart' show journeyDurationLabel;
+import '../data/local_rail.dart';
+import '../data/route_result.dart';
 import '../data/timeline.dart';
+import 'service_updates.dart';
 
 class RouteDetailScreen extends ConsumerStatefulWidget {
   const RouteDetailScreen({super.key, required this.tripId});
@@ -20,6 +27,7 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
   late final AnimationController _draw = AnimationController(vsync: this, duration: const Duration(milliseconds: 450))
     ..forward();
   bool refreshing = false;
+  String? refreshError;
 
   @override
   void dispose() {
@@ -32,10 +40,13 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(planActionsProvider).replan(widget.tripId);
+      if (!mounted) return;
+      refreshError = null;
       _draw.forward(from: 0);
       messenger.showSnackBar(const SnackBar(content: Text('Route updated')));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Could not refresh: $e')));
+      if (!mounted) return;
+      refreshError = routeError(e);
     } finally {
       if (mounted) setState(() => refreshing = false);
     }
@@ -54,7 +65,14 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
     }
     final from = places[trip.fromPlaceId], to = places[trip.toPlaceId];
     final route = cachedRoute(trip);
-    final example = trip.routeSource == 'example';
+    final via = places[trip.viaPlaceId];
+    final pause = route?.legs.where((l) => l.isBreak).firstOrNull;
+    final hasBreak = trip.viaPlaceId != null || pause != null;
+    final breakLabel =
+        '${pause?.minutes ?? trip.breakMinutes} min break at ${via?.name ?? pause?.from ?? "saved stop"}';
+    final source = sourceLabel(trip.routeSource);
+    final leave = trip.leaveAt ?? route?.leaveAt.subtract(Duration(minutes: trip.bufferMinutes));
+    final departureDay = leave != null && leave.isBefore(trip.date);
 
     return Scaffold(
       body: SafeArea(
@@ -87,10 +105,26 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
                 ],
               ),
             ),
+            if (refreshError != null)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  '$refreshError${route == null ? "" : " Showing the last saved route."}',
+                  style: AppText.body(color: AppColors.amber),
+                  textAlign: TextAlign.center,
+                ),
+              ),
             Expanded(
               child: route == null
                   ? Center(
-                      child: Text('No route saved yet. Tap ↻ to fetch.', style: AppText.body(color: AppColors.muted)),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          '${hasBreak ? "$breakLabel\n" : ""}No route saved yet. Tap ↻ to fetch.',
+                          style: AppText.body(color: AppColors.muted),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     )
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -98,34 +132,47 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
                         Row(
                           children: [
                             _pill(
-                              'LEAVE',
-                              trip.leaveAt != null ? fmtTime(trip.leaveAt!) : '--',
+                              departureDay ? fmtShortDay(leave).toUpperCase() : 'LEAVE',
+                              leave != null ? fmtTime(leave) : '--',
                               amber: true,
                               heroTag: 'leave-${trip.id}',
                             ),
                             const SizedBox(width: 8),
                             _pill('ARRIVE', fmtTime(route.arriveAt)),
                             const SizedBox(width: 8),
-                            _pill('FARE', route.fare > 0 ? '₹${route.fare}' : '—'),
+                            _pill('FARE', route.knownFare == null ? 'Unknown' : route.fareLabel),
                           ],
                         ),
-                        if (route.walkOnly) ...[
-                          const SizedBox(height: 12),
-                          AppCard(
-                            child: Row(
-                              children: [
-                                const Icon(Icons.local_taxi_outlined, color: AppColors.amber),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'No bus or metro found for this trip. Take an auto or cab instead.',
-                                    style: AppText.body(size: 13),
-                                  ),
-                                ),
-                              ],
-                            ),
+                        const SizedBox(height: 12),
+                        Text(
+                          '${journeyDurationLabel(leave!, route.arriveAt)} total'
+                          '${trip.bufferMinutes > 0 ? " · includes ${trip.bufferMinutes} min buffer" : ""}',
+                          style: AppText.body(size: 13),
+                        ),
+                        if (!DateUtils.isSameDay(leave, route.arriveAt) ||
+                            !DateUtils.isSameDay(trip.date, route.arriveAt))
+                          Text('Arrive ${fmtShortDay(route.arriveAt)}', style: AppText.body(size: 13)),
+                        if (hasBreak)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text(breakLabel, style: AppText.body(w: FontWeight.w700)),
                           ),
-                        ],
+                        Text(
+                          [
+                            source,
+                            if (trip.routeFetchedAt != null)
+                              'saved ${fmtShortDay(trip.routeFetchedAt!)} at ${fmtTime(trip.routeFetchedAt!)}',
+                          ].join(' · '),
+                          style: AppText.body(size: 13, color: AppColors.amber),
+                        ),
+                        if (trip.routeSource == 'gtfs')
+                          Text(
+                            route.walkOnly
+                                ? 'Walking time is approximate. Check the street route before setting off.'
+                                : 'Includes estimated waiting and walking time. Check service changes before leaving.',
+                            style: AppText.body(size: 12, color: AppColors.muted),
+                          ),
+                        ServiceUpdates(route: route, arriveBy: trip.arriveBy),
                         const SizedBox(height: 22),
                         AnimatedBuilder(
                           animation: _draw,
@@ -146,10 +193,12 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
                         Center(
                           child: Text(
                             [
-                              example ? 'EXAMPLE ROUTE DATA' : 'GOOGLE TRANSIT',
-                              if (trip.routeFetchedAt != null) 'UPDATED ${fmtTime(trip.routeFetchedAt!)}',
-                            ].join(' · '),
-                            style: AppText.eyebrow(AppColors.faint).copyWith(fontSize: 10),
+                              if (route.feedVersion != null) 'Calcutta Transport · GTFS ${route.feedVersion}',
+                              if (route.feedVersion != null) '© OpenStreetMap contributors · ODbL 1.0',
+                              if (route.feedVersion == null) source,
+                            ].join('\n'),
+                            textAlign: TextAlign.center,
+                            style: AppText.body(size: 12, color: AppColors.muted),
                           ),
                         ),
                       ],
@@ -157,20 +206,119 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: FilledButton.icon(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Live trip guidance ("leave now", "get off next stop") is planned for v2.'),
-                  ),
-                ),
-                icon: const Icon(Icons.navigation_rounded, size: 18),
-                label: const Text('Start trip'),
-              ),
+              child:
+                  route != null &&
+                      trip.routeSource == 'gtfs' &&
+                      from != null &&
+                      to != null &&
+                      (!hasBreak || via != null)
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FilledButton.icon(
+                          icon: const Icon(Icons.navigation_rounded, size: 20),
+                          label: const Text('Start journey', textAlign: TextAlign.center),
+                          onPressed: refreshing
+                              ? null
+                              : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => JourneyScreen(
+                                      route: route,
+                                      deadline: trip.arriveBy,
+                                      from: from,
+                                      to: to,
+                                      via: via,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        _mapsButton(from, via, to, route, hasBreak, compact: true),
+                      ],
+                    )
+                  : _mapsButton(from, via, to, route, hasBreak),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _mapsButton(Place? from, Place? via, Place? to, RouteResult? route, bool hasBreak, {bool compact = false}) {
+    final action = from == null || to == null || (hasBreak && via == null)
+        ? null
+        : () {
+            if (!hasBreak) {
+              _openMaps(from, to, route?.walkOnly == true);
+              return;
+            }
+            final stop = via!;
+            final legs = route?.legs ?? const <RouteLeg>[];
+            final boundary = legs.indexWhere((leg) => leg.isBreak);
+            bool walking(int start, int end) => end > start && legs.getRange(start, end).every((leg) => leg.isWalk);
+            // A direct origin-to-destination transit search could skip the
+            // planned break. Let the rider choose one part at a time.
+            showModalBottomSheet<void>(
+              context: context,
+              useSafeArea: true,
+              isScrollControlled: true,
+              builder: (sheet) {
+                Widget part(Place a, Place b, bool walk) => ListTile(
+                  leading: Icon(walk ? Icons.directions_walk : Icons.directions_transit),
+                  title: Text('${a.name} → ${b.name}'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    _openMaps(a, b, walk);
+                  },
+                );
+                return SafeArea(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      ListTile(
+                        title: Text('Open part of your trip', style: AppText.heading(19)),
+                        subtitle: const Text('Google Maps gets only the selected pins.'),
+                      ),
+                      part(from, stop, boundary > 0 && walking(0, boundary)),
+                      part(stop, to, boundary >= 0 && walking(boundary + 1, legs.length)),
+                    ],
+                  ),
+                );
+              },
+            );
+          };
+    final label = hasBreak ? 'Choose leg for Google Maps' : 'Open in Google Maps';
+    if (compact) {
+      return TextButton.icon(
+        onPressed: action,
+        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+        label: Text(label, textAlign: TextAlign.center),
+      );
+    }
+    return FilledButton.icon(
+      onPressed: action,
+      icon: const Icon(Icons.open_in_new_rounded, size: 18),
+      label: Text(label, textAlign: TextAlign.center),
+    );
+  }
+
+  Future<void> _openMaps(Place from, Place to, bool walking) async {
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'origin': '${from.lat},${from.lng}',
+      'destination': '${to.lat},${to.lng}',
+      'travelmode': walking ? 'walking' : 'transit',
+    });
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {
+      /* Show one recoverable error. */
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Could not open Google Maps. Check your browser or maps app.')));
+    }
   }
 
   Widget _pill(String k, String v, {bool amber = false, String? heroTag}) {
@@ -193,7 +341,7 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> with Sing
           children: [
             Text(k, style: AppText.eyebrow().copyWith(fontSize: 10)),
             const SizedBox(height: 4),
-            value,
+            FittedBox(fit: BoxFit.scaleDown, child: value),
           ],
         ),
       ),
@@ -210,9 +358,21 @@ class TimelineView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = timeline.nodes.length;
+    final overnight = !DateUtils.isSameDay(timeline.nodes.first.time, timeline.nodes.last.time);
     final rows = <Widget>[];
     for (var i = 0; i < n; i++) {
       final visible = ((progress * n) - i).clamp(0.0, 1.0);
+      if (overnight && (i == 0 || !DateUtils.isSameDay(timeline.nodes[i].time, timeline.nodes[i - 1].time))) {
+        rows.add(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text(fmtShortDay(timeline.nodes[i].time).toUpperCase(), style: AppText.eyebrow(AppColors.amber)),
+            ),
+          ),
+        );
+      }
       rows.add(Opacity(opacity: visible, child: _nodeRow(timeline.nodes[i])));
       if (i < timeline.segments.length) {
         rows.add(_segRow(timeline.segments[i], ((progress * n) - i - 0.3).clamp(0.0, 1.0)));
@@ -224,6 +384,7 @@ class TimelineView extends StatelessWidget {
   Color _nodeColor(TimelineNode node) => switch (node.kind) {
     NodeKind.leave => AppColors.amber,
     NodeKind.arrive => AppColors.text,
+    _ when node.mode == 'BREAK' => AppColors.amber,
     _ => node.mode != null ? AppColors.forMode(node.mode!) : AppColors.muted,
   };
 
@@ -234,16 +395,20 @@ class TimelineView extends StatelessWidget {
       children: [
         SizedBox(
           width: 52,
-          child: Text(
-            fmtTime(node.time),
-            style: AppText.body(
-              size: 14,
-              w: FontWeight.w600,
-              color: switch (node.kind) {
-                NodeKind.leave => AppColors.amber,
-                NodeKind.arrive => AppColors.text,
-                _ => AppColors.muted,
-              },
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              fmtTime(node.time),
+              style: AppText.body(
+                size: 14,
+                w: FontWeight.w600,
+                color: switch (node.kind) {
+                  NodeKind.leave => AppColors.amber,
+                  NodeKind.arrive => AppColors.text,
+                  _ => AppColors.muted,
+                },
+              ),
             ),
           ),
         ),
@@ -285,24 +450,30 @@ class TimelineView extends StatelessWidget {
   Widget _segRow(TimelineSegment s, double p) {
     final l = s.leg;
     final mode = l?.mode ?? 'BUFFER';
-    final c = l == null ? AppColors.amber : AppColors.forMode(mode);
+    final c = l == null || l.isBreak ? AppColors.amber : AppColors.forMode(mode);
     final badgeText = switch (mode) {
-      'BUFFER' => '☕ Buffer',
+      'BUFFER' => 'Buffer',
+      'BREAK' => 'Planned break',
       'WALK' => '🚶 Walk',
       'METRO' => 'Ⓜ ${l!.line ?? 'Metro'}',
       'BUS' => '🚌 Bus ${l!.line ?? ''}',
       'AUTO' => '🛺 ${l!.line ?? 'Auto'}',
       'FERRY' => '⛴ ${l!.line ?? 'Ferry'}',
-      'TRAIN' => '🚆 ${l!.line ?? 'Train'}',
+      'TRAIN' => '🚆 ${boardingLabel(l!)}',
       _ => l!.line ?? mode,
     };
+    final extra = s.durationMinutes - (l?.minutes ?? 0);
+    String clock(DateTime at) =>
+        DateUtils.isSameDay(at, timeline.nodes.first.time) ? fmtTime(at) : '${fmtShortDay(at)} ${fmtTime(at)}';
     final detail = l == null
         ? '${s.minutes} min slack · tea, lift, traffic'
+        : l.isBreak
+        ? '${l.minutes} min at ${l.from}${extra > 0 ? " · $extra min spare" : ""}'
         : l.isWalk
         ? '${l.minutes} min'
-        : '→ ${l.to}${l.stops != null ? ' · ${l.stops} stops' : ''} · ${l.minutes} min'
+        : '${l.departAt == null ? "" : "${l.ride?.estimated == true ? 'Around' : 'Board'} ${clock(l.departAt!)} · "}from ${l.from} → ${l.to}${l.stops != null ? ' · ${l.stops} stops' : ''} · ${l.minutes} min'
               '${l.fareInr != null && l.fareInr! > 0 ? ' · ₹${l.fareInr}' : ''}';
-    final dashed = l == null || l.isWalk;
+    final dashed = l == null || !l.isTransit;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,7 +482,7 @@ class TimelineView extends StatelessWidget {
           SizedBox(
             width: 26,
             child: CustomPaint(
-              painter: _SegPainter(dashed ? (l == null ? c : AppColors.walk) : c, dashed: dashed, progress: p),
+              painter: _SegPainter(c, dashed: dashed, progress: p),
             ),
           ),
           const SizedBox(width: 6),
@@ -323,6 +494,14 @@ class TimelineView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (s.waitMinutes > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 7),
+                        child: Text(
+                          '${s.waitMinutes} min for waiting and boarding',
+                          style: AppText.body(size: 13, color: AppColors.muted),
+                        ),
+                      ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
@@ -375,5 +554,5 @@ class _SegPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SegPainter old) => old.progress != progress || old.color != color;
+  bool shouldRepaint(_SegPainter old) => old.progress != progress || old.color != color || old.dashed != dashed;
 }

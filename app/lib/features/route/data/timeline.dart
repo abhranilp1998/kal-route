@@ -14,12 +14,21 @@ class TimelineNode {
 }
 
 class TimelineSegment {
-  const TimelineSegment.buffer(this.minutes) : leg = null;
-  const TimelineSegment.leg(RouteLeg this.leg) : minutes = 0;
+  const TimelineSegment.buffer(this.minutes) : leg = null, waitMinutes = 0;
+  const TimelineSegment.leg(RouteLeg this.leg, {this.waitMinutes = 0}) : minutes = 0;
   final RouteLeg? leg;
   final int minutes;
+
+  /// Time between reaching the boarding point and the scheduled departure.
+  final int waitMinutes;
   bool get isBuffer => leg == null;
-  int get durationMinutes => leg?.minutes ?? minutes;
+  int get durationMinutes {
+    final l = leg;
+    if (l == null) return minutes;
+    if (!l.isBreak || l.departAt == null || l.arriveAt == null) return l.minutes;
+    final available = l.arriveAt!.difference(l.departAt!).inMinutes;
+    return available > l.minutes ? available : l.minutes;
+  }
 }
 
 /// Nodes interleaved with segments: node0, seg0, node1, seg1, ..., nodeN.
@@ -79,16 +88,28 @@ Timeline buildTimeline({
   for (var i = 0; i < legs.length; i++) {
     final l = legs[i];
     final start = (l.departAt != null && l.departAt!.isAfter(t)) ? l.departAt! : t;
-    t = start.add(Duration(minutes: l.minutes));
-    segs.add(TimelineSegment.leg(l));
+    final wait = l.isTransit ? start.difference(t).inMinutes : 0;
+    t = l.arriveAt ?? start.add(Duration(minutes: l.minutes));
+    if (t.isAfter(route.arriveAt)) t = route.arriveAt;
+    segs.add(TimelineSegment.leg(l, waitMinutes: wait));
     if (i == legs.length - 1) break;
     final next = legs[i + 1];
     nodes.add(
       TimelineNode(
         NodeKind.stop,
         t,
-        l.isWalk ? next.from : l.to,
-        subtitle: !next.isWalk && next.headsign != null ? 'towards ${next.headsign}' : null,
+        next.isBreak
+            ? 'Break at ${next.from}'
+            : l.isBreak
+            ? 'Leave ${l.from}'
+            : l.isWalk
+            ? next.from
+            : l.to,
+        subtitle: next.isTransit && next.headsign != null
+            ? 'towards ${next.headsign}'
+            : l.isBreak && next.isWalk
+            ? 'walk to ${next.to}'
+            : null,
         mode: next.mode,
       ),
     );

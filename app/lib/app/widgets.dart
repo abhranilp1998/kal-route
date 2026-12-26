@@ -3,6 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../features/route/data/route_result.dart';
 import 'theme.dart';
 
+/// Keep copy errors and planning hints above the modal barrier. These sheets
+/// already pad their scrollable content for the on-screen keyboard.
+class SheetWithFeedback extends StatelessWidget {
+  const SheetWithFeedback({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: ScaffoldMessenger(
+      child: Scaffold(backgroundColor: Colors.transparent, resizeToAvoidBottomInset: false, body: child),
+    ),
+  );
+}
+
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(18)});
   final Widget child;
@@ -79,7 +94,9 @@ class ModeDot extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.forMode(mode), shape: BoxShape.circle),
       ),
       const SizedBox(width: 5),
-      Text(label, style: AppText.body(size: 12, color: AppColors.muted)),
+      Flexible(
+        child: Text(label, style: AppText.body(size: 12, color: AppColors.muted)),
+      ),
     ],
   );
 }

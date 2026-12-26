@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,10 +7,12 @@ import 'app/providers.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'core/db/app_database.dart';
+import 'core/api/gtfs_client.dart';
 import 'core/db/legacy_import.dart';
 import 'core/db/seed.dart';
 import 'core/notifications/nightly_job.dart';
 import 'core/notifications/notification_service.dart';
+import 'features/guide/trip_guide.dart';
 import 'features/plan/data/trip_planner.dart';
 import 'features/settings/data/prefs.dart';
 
@@ -20,38 +21,44 @@ Future<void> main() async {
   runApp(await bootstrap());
 }
 
-/// Opens the database, migrates legacy data, seeds example data on first
-/// launch, sets up background work, and returns the root widget.
+/// Production starts empty. Only test callers opt into sample journeys.
 /// Integration tests call this with their own [db].
-Future<Widget> bootstrap({AppDatabase? db, bool seed = true, bool background = true}) async {
+Future<Widget> bootstrap({AppDatabase? db, bool seed = false, bool background = true}) async {
   final database = db ?? AppDatabase();
   final sp = await SharedPreferences.getInstance();
   final prefs = await PrefsStore.load();
   await importLegacyPrefsData(database, sp);
-  if (seed) await seedIfNeeded(database, directionsFromEnv(), prefs, sp: sp);
+  final directions = directionsFromEnv();
+  if (directions is GtfsClient) await directions.loadSettings();
+  if (seed) await seedIfNeeded(database, directions, prefs, sp: sp);
 
-  if (background && !kIsWeb) {
+  if (background && backgroundJobsSupported) {
     await Workmanager().initialize(callbackDispatcher);
     await NotificationService.init((payload) {
       if (payload == 'tomorrow') router.go('/tomorrow');
-    });
-    await scheduleNextRun(prefs.notifyHour, prefs.notifyMinute);
+    }, requestPermission: false);
+    await ensureScheduled(prefs.notifyHour, prefs.notifyMinute);
   }
 
   return ProviderScope(
-    overrides: [databaseProvider.overrideWithValue(database), initialPrefsProvider.overrideWithValue(prefs)],
+    overrides: [
+      databaseProvider.overrideWithValue(database),
+      initialPrefsProvider.overrideWithValue(prefs),
+      guideInitiallySeen.overrideWithValue(sp.getBool(guideSeenKey) ?? false),
+      directionsProvider.overrideWithValue(directions),
+    ],
     child: App(db: database),
   );
 }
 
-class App extends StatefulWidget {
+class App extends ConsumerStatefulWidget {
   const App({super.key, required this.db});
   final AppDatabase db;
   @override
-  State<App> createState() => _AppState();
+  ConsumerState<App> createState() => _AppState();
 }
 
-class _AppState extends State<App> {
+class _AppState extends ConsumerState<App> {
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -59,7 +66,12 @@ class _AppState extends State<App> {
     super.initState();
     // The nightly job runs in a separate Flutter engine and writes the same
     // SQLite file; on resume, re-run watch queries so the UI shows its writes.
-    _lifecycle = AppLifecycleListener(onResume: () => widget.db.markTablesUpdated([widget.db.trips, widget.db.places]));
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        ref.invalidate(tomorrowProvider);
+        widget.db.markTablesUpdated([widget.db.trips, widget.db.places]);
+      },
+    );
   }
 
   @override
@@ -70,7 +82,7 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Commute Planner',
+    title: 'Kal Route',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     darkTheme: buildTheme(),

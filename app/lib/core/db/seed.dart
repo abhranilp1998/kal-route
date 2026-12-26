@@ -10,7 +10,7 @@ import '../api/directions_source.dart';
 import '../utils/time_utils.dart';
 import 'app_database.dart';
 
-/// EXAMPLE DATA offered on first launch so the app is usable straight away.
+/// Test-only places for exercising the real feeds.
 /// Coordinates are real Kolkata locations; the people/addresses are examples.
 List<Place> examplePlaces() => [
   Place(name: 'Home', emoji: '🏠', lat: 22.5203, lng: 88.3468, address: 'Lake Road, Kalighat'),
@@ -57,13 +57,4 @@ Future<void> seedExampleData(AppDatabase db, DirectionsSource client, Prefs pref
     }
     await plan.save(t);
   }
-}
-
-/// Settings → "Reset example data": wipes places + trips and re-seeds.
-Future<void> resetExampleData(AppDatabase db, DirectionsSource client, Prefs prefs) async {
-  await db.transaction(() async {
-    await db.delete(db.trips).go();
-    await db.delete(db.places).go();
-  });
-  await seedExampleData(db, client, prefs);
 }

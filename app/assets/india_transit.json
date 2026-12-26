@@ -1,0 +1,681 @@
+[
+  {
+    "id": "kolkata",
+    "name": "Kolkata (bus, metro, suburban rail, ferry)",
+    "state": "West Bengal",
+    "map": "https://maps.reclaim.city/kolkata/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "কলকাতা কলকাতা বাস Calcutta कोलकाता"
+  },
+  {
+    "id": "wbtc",
+    "name": "WBTC (West Bengal Transport Corporation)",
+    "state": "West Bengal",
+    "map": "https://maps.reclaim.city/wbtc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "পশ্চিমবঙ্গ কলকাতা West Bengal Kolkata"
+  },
+  {
+    "id": "bengaluru",
+    "name": "Bengaluru (BMTC)",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/bmtc/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "ಬೆಂಗಳೂರು Bangalore बेंगलुरु"
+  },
+  {
+    "id": "delhi",
+    "name": "Delhi (DTC and cluster buses)",
+    "state": "Delhi",
+    "map": "https://maps.reclaim.city/delhi/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "दिल्ली नई दिल्ली New Delhi डीटीसी"
+  },
+  {
+    "id": "mapsv2",
+    "name": "Chennai MTC",
+    "state": "Tamil Nadu",
+    "map": "https://mtc.reclaimchennai.city/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "சென்னை Madras चेन्नई"
+  },
+  {
+    "id": "mumbai",
+    "name": "Mumbai region bus (BEST, TMT, KDMT, VVMT)",
+    "state": "Maharashtra",
+    "map": "https://maps.reclaim.city/mumbai/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "मुंबई मुम्बई Bombay Thane"
+  },
+  {
+    "id": "pune",
+    "name": "Pune (PMPML)",
+    "state": "Maharashtra",
+    "map": "https://maps.reclaim.city/pmpml/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "पुणे पूना Poona"
+  },
+  {
+    "id": "amts",
+    "name": "Ahmedabad (AMTS, Janmarg BRTS, Gandhinagar GTSL)",
+    "state": "Gujarat",
+    "map": "https://maps.reclaim.city/amts/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "અમદાવાદ ગાંધીનગર अहमदाबाद"
+  },
+  {
+    "id": "tricity",
+    "name": "Chandigarh tricity (CTU: Chandigarh, Mohali, Panchkula)",
+    "state": "Chandigarh",
+    "map": "https://maps.reclaim.city/tricity/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "चंडीगढ़ ਚੰਡੀਗੜ੍ਹ"
+  },
+  {
+    "id": "apsrtc",
+    "name": "APSRTC (Andhra Pradesh, statewide)",
+    "state": "Andhra Pradesh",
+    "map": "https://maps.reclaim.city/apsrtc/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "ఆంధ్ర ప్రదేశ్ ఆంధ్రప్రదేశ్"
+  },
+  {
+    "id": "gsrtc",
+    "name": "Gujarat City Buses Live",
+    "state": "",
+    "map": "https://maps.reclaim.city/gsrtc/",
+    "live_buses": true,
+    "live_arrivals": false,
+    "timetable_tools": false,
+    "aliases": "ગુજરાત"
+  },
+  {
+    "id": "hr",
+    "name": "Haryana Roadways (Haryana, statewide)",
+    "state": "Haryana",
+    "map": "https://maps.reclaim.city/hr/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "हरियाणा"
+  },
+  {
+    "id": "kerala",
+    "name": "Kerala KSRTC (intercity and mofussil)",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/kerala/",
+    "live_buses": true,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "കേരളം"
+  },
+  {
+    "id": "mprtc",
+    "name": "MP City Buses Live",
+    "state": "",
+    "map": "https://maps.reclaim.city/mprtc/",
+    "live_buses": true,
+    "live_arrivals": false,
+    "timetable_tools": false,
+    "aliases": "मध्य प्रदेश Madhya Pradesh"
+  },
+  {
+    "id": "osrtc",
+    "name": "OSRTC (Odisha, statewide)",
+    "state": "Odisha",
+    "map": "https://maps.reclaim.city/osrtc/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "ଓଡ଼ିଶା Orissa"
+  },
+  {
+    "id": "rjrtc",
+    "name": "Rajasthan Roadways Live",
+    "state": "Rajasthan",
+    "map": "https://maps.reclaim.city/rjrtc/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "राजस्थान"
+  },
+  {
+    "id": "tgsrtc",
+    "name": "TGSRTC (Telangana, statewide)",
+    "state": "Telangana",
+    "map": "https://maps.reclaim.city/tgsrtc/",
+    "live_buses": true,
+    "live_arrivals": true,
+    "timetable_tools": true,
+    "aliases": "తెలంగాణ హైదరాబాద్ Hyderabad"
+  },
+  {
+    "id": "upsrtc",
+    "name": "UPSRTC (Uttar Pradesh State Road Transport Corporation, intercity)",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/upsrtc/",
+    "live_buses": true,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "उत्तर प्रदेश"
+  },
+  {
+    "id": "agra",
+    "name": "Agra",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/agra/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "ahmedabad",
+    "name": "Ahmedabad Bus Route Map",
+    "state": "",
+    "map": "https://maps.reclaim.city/ahmedabad/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "apsts",
+    "name": "APSTS (Arunachal Pradesh State Transport Services)",
+    "state": "Arunachal Pradesh",
+    "map": "https://maps.reclaim.city/apsts/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "astc",
+    "name": "ASTC (Assam State Transport Corporation)",
+    "state": "Assam",
+    "map": "https://maps.reclaim.city/astc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "ayodhya",
+    "name": "Ayodhya",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/ayodhya/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "bareilly",
+    "name": "Bareilly",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/bareilly/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "belgaum",
+    "name": "Belagavi",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/belgaum/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "bhopal",
+    "name": "Bhopal",
+    "state": "Madhya Pradesh",
+    "map": "https://maps.reclaim.city/bhopal/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "bsrtc",
+    "name": "BSRTC (Bihar State Road Transport Corporation)",
+    "state": "Bihar",
+    "map": "https://maps.reclaim.city/bsrtc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "davangere",
+    "name": "Davangere (KSRTC city)",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/davangere/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "goa",
+    "name": "Goa (Kadamba Transport Corporation)",
+    "state": "Goa",
+    "map": "https://maps.reclaim.city/goa/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "गोवा"
+  },
+  {
+    "id": "gorakhpur",
+    "name": "Gorakhpur",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/gorakhpur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "guwahati",
+    "name": "Guwahati",
+    "state": "Assam",
+    "map": "https://maps.reclaim.city/guwahati/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "গুৱাহাটী"
+  },
+  {
+    "id": "hrtc",
+    "name": "HRTC (Himachal Road Transport Corporation)",
+    "state": "Himachal Pradesh",
+    "map": "https://maps.reclaim.city/hrtc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "hubballi",
+    "name": "Hubballi-Dharwad (HDBRTS + city)",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/hubballi/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "hyderabad",
+    "name": "Hyderabad (TGSRTC city, official open data)",
+    "state": "Telangana",
+    "map": "https://maps.reclaim.city/hyderabad/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "హైదరాబాద్ हैदराबाद"
+  },
+  {
+    "id": "indore",
+    "name": "Indore",
+    "state": "Madhya Pradesh",
+    "map": "https://maps.reclaim.city/indore/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "jabalpur",
+    "name": "Jabalpur",
+    "state": "Madhya Pradesh",
+    "map": "https://maps.reclaim.city/jabalpur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "jaipur",
+    "name": "Jaipur",
+    "state": "Rajasthan",
+    "map": "https://maps.reclaim.city/jaipur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "जयपुर"
+  },
+  {
+    "id": "jammu",
+    "name": "Jammu",
+    "state": "Jammu and Kashmir",
+    "map": "https://maps.reclaim.city/jammu/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "jhansi",
+    "name": "Jhansi",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/jhansi/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "jkrtc",
+    "name": "JKRTC (Jammu & Kashmir Road Transport Corporation)",
+    "state": "Jammu and Kashmir",
+    "map": "https://maps.reclaim.city/jkrtc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "kannur",
+    "name": "Kannur",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/kannur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "kanpur",
+    "name": "Kanpur",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/kanpur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "kasaragod",
+    "name": "Kasaragod",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/kasaragod/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "kochi",
+    "name": "Kochi",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/kochi/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "കൊച്ചി Cochin"
+  },
+  {
+    "id": "kottayam",
+    "name": "Kottayam",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/kottayam/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "kozhikode",
+    "name": "Kozhikode",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/kozhikode/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "ksrtc",
+    "name": "KSRTC + NWKRTC + KKRTC intercity (Karnataka state transport)",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/ksrtc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "ಕರ್ನಾಟಕ"
+  },
+  {
+    "id": "lucknow",
+    "name": "Lucknow",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/lucknow/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "लखनऊ"
+  },
+  {
+    "id": "mangaluru",
+    "name": "Mangaluru",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/mangaluru/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "ಮಂಗಳೂರು Mangalore"
+  },
+  {
+    "id": "manipur",
+    "name": "Manipur State Transport (MST)",
+    "state": "Manipur",
+    "map": "https://maps.reclaim.city/manipur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "mathura",
+    "name": "Mathura",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/mathura/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "mizoram",
+    "name": "Mizoram State Transport (MST)",
+    "state": "Mizoram",
+    "map": "https://maps.reclaim.city/mizoram/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "msrtc",
+    "name": "MSRTC (Maharashtra State Road Transport Corporation)",
+    "state": "Maharashtra",
+    "map": "https://maps.reclaim.city/msrtc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "nagpur",
+    "name": "Nagpur",
+    "state": "Maharashtra",
+    "map": "https://maps.reclaim.city/nagpur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "नागपूर"
+  },
+  {
+    "id": "patna",
+    "name": "Patna",
+    "state": "Bihar",
+    "map": "https://maps.reclaim.city/patna/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "पटना"
+  },
+  {
+    "id": "pepsu",
+    "name": "Punjab PRTC and PUNBUS Buses",
+    "state": "Punjab",
+    "map": "https://maps.reclaim.city/pepsu/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "prayagraj",
+    "name": "Prayagraj",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/prayagraj/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "rajkot",
+    "name": "Rajkot (RRL BRTS + city)",
+    "state": "Gujarat",
+    "map": "https://maps.reclaim.city/rajkot/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "rourkela",
+    "name": "Rourkela",
+    "state": "Odisha",
+    "map": "https://maps.reclaim.city/rourkela/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "sikkim",
+    "name": "SNT (Sikkim Nationalised Transport)",
+    "state": "Sikkim",
+    "map": "https://maps.reclaim.city/sikkim/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "srinagar",
+    "name": "Srinagar",
+    "state": "Jammu and Kashmir",
+    "map": "https://maps.reclaim.city/srinagar/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "thiruvananthapuram",
+    "name": "Thiruvananthapuram",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/thiruvananthapuram/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "തിരുവനന്തപുരം Trivandrum"
+  },
+  {
+    "id": "thrissur",
+    "name": "Thrissur",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/thrissur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "tnstc",
+    "name": "TNSTC + SETC intercity (Tamil Nadu state transport)",
+    "state": "Tamil Nadu",
+    "map": "https://maps.reclaim.city/tnstc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "தமிழ்நாடு"
+  },
+  {
+    "id": "udaipur",
+    "name": "Udaipur",
+    "state": "Rajasthan",
+    "map": "https://maps.reclaim.city/udaipur/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "udupi",
+    "name": "Udupi",
+    "state": "Karnataka",
+    "map": "https://maps.reclaim.city/udupi/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "ujjain",
+    "name": "Ujjain",
+    "state": "Madhya Pradesh",
+    "map": "https://maps.reclaim.city/ujjain/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "utc",
+    "name": "UTC (Uttarakhand Transport Corporation)",
+    "state": "Uttarakhand",
+    "map": "https://maps.reclaim.city/utc/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "vapi",
+    "name": "Vapi (VCBS)",
+    "state": "Gujarat",
+    "map": "https://maps.reclaim.city/vapi/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "varanasi",
+    "name": "Varanasi",
+    "state": "Uttar Pradesh",
+    "map": "https://maps.reclaim.city/varanasi/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true,
+    "aliases": "वाराणसी बनारस Banaras"
+  },
+  {
+    "id": "vijayawada",
+    "name": "Vijayawada",
+    "state": "Andhra Pradesh",
+    "map": "https://maps.reclaim.city/vijayawada/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  },
+  {
+    "id": "wayanad",
+    "name": "Wayanad",
+    "state": "Kerala",
+    "map": "https://maps.reclaim.city/wayanad/",
+    "live_buses": false,
+    "live_arrivals": false,
+    "timetable_tools": true
+  }
+]

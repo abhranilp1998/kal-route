@@ -1,0 +1,189 @@
+{
+  "checked_at": "2026-12-25T18:02:52+00:00",
+  "scope": "Public catalogue metadata only. Missing or overlapping metadata cannot establish coverage, freshness, licensing or release readiness.",
+  "checks": {
+    "reclaim": {
+      "source": "https://api.reclaim.city/transit/v1/systems",
+      "result": {
+        "system_count": 73,
+        "systems": {
+          "kolkata": {
+            "live_buses": false,
+            "live_arrivals": false,
+            "alerts": false
+          },
+          "wbtc": {
+            "live_buses": false,
+            "live_arrivals": false,
+            "alerts": false
+          }
+        }
+      }
+    },
+    "mobility_database": {
+      "source": "https://files.mobilitydatabase.org/feeds_v2.csv",
+      "result": {
+        "record_count": 8206,
+        "worldwide_gtfs_rt_count": 2123,
+        "india_record_count": 28,
+        "india_gtfs_rt": [
+          {
+            "id": "mdb-3669",
+            "data_type": "gtfs_rt",
+            "entity_type": "vp",
+            "location.country_code": "IN",
+            "location.subdivision_name": "Delhi",
+            "location.municipality": "Delhi",
+            "provider": "Delhi Buses",
+            "name": "",
+            "status": "active",
+            "static_reference": "mdb-3666"
+          }
+        ],
+        "regional_matches": [
+          {
+            "id": "mdb-2867",
+            "data_type": "gtfs",
+            "entity_type": "",
+            "location.country_code": "IN",
+            "location.subdivision_name": "",
+            "location.municipality": "",
+            "provider": "Indian Railways",
+            "name": "Unofficial data",
+            "status": "active",
+            "static_reference": "",
+            "label_match": false,
+            "bbox_overlap": true
+          }
+        ],
+        "foreign_bbox_only_ids": [
+          "gbfs-cooltra_rotterdam",
+          "gbfs-veo-xdc",
+          "gbfs-veo-xla",
+          "mdb-2449",
+          "mdb-2702",
+          "mdb-2703",
+          "mdb-2704",
+          "mdb-3341",
+          "mdb-3342",
+          "mdb-3343",
+          "mdb-3344",
+          "mdb-3796",
+          "tld-7927"
+        ],
+        "missing_or_invalid_bbox_count": 732,
+        "unresolved_static_ids": [],
+        "search_box_south_north_west_east": [
+          22.2,
+          23.0,
+          88.0,
+          88.75
+        ]
+      }
+    },
+    "iudx_kolkata": {
+      "source": "https://cos.iudx.org.in/iudx/cat/v1/search?q=%22Kolkata%22&limit=100",
+      "result": {
+        "total": 11,
+        "metadata": [
+          {
+            "id": "newtown-kolkata",
+            "instance": ""
+          },
+          {
+            "id": "31cf3520-5e50-406b-b128-7d07f5de70b2",
+            "label": "Air Pollution Sensor Locations in New Town Kolkata City",
+            "name": "airpollutionsensor-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of air pollution sensor locations (airPollutionSensor) in New Town Kolkata city."
+          },
+          {
+            "id": "966e9608-217d-4935-81de-d1ead00b4794",
+            "label": "Noise Pollution Sensor Locations in New Town Kolkata City",
+            "name": "nps-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of noise pollution sensor locations (NPS) in New Town Kolkata city."
+          },
+          {
+            "id": "21e1ef27-3af8-4303-9a00-e9236aa63909",
+            "label": "Passenger Information System Locations in New Town Kolkata City",
+            "name": "pis-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of passenger information system locations (PIS) in New Town Kolkata city."
+          },
+          {
+            "id": "532ac80f-5a1d-45ad-92b9-8ef934147d87",
+            "label": "Weather Station Locations in New Town Kolkata City",
+            "name": "weather-station-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of weather station locations (Weather Station) in New Town Kolkata city."
+          },
+          {
+            "id": "e183602f-7f95-4eff-85f5-b1523d8c097a",
+            "label": "Canaltop Solar Power Plant Locations in New Town Kolkata City",
+            "name": "cspp-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of canaltop solar power plant locations (CSPP) in New Town Kolkata city."
+          },
+          {
+            "id": "b19c6d26-4f14-4314-8e55-450ab9200864",
+            "label": "Water SCADA Overhead Tank Locations in New Town Kolkata City",
+            "name": "water-scada-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of water scada overhead tank locations (Water SCADA) in New Town Kolkata city."
+          },
+          {
+            "id": "38fd2be6-d48f-4b90-90e3-4a7af3cae017",
+            "label": "App Based Public Bicycle Sharing System Locations in New Town Kolkata City",
+            "name": "pbs-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of app based public bicycle sharing system locations (PBS) in New Town Kolkata city."
+          },
+          {
+            "id": "632d3c54-b186-49ca-8b98-2e5c53a7368b",
+            "label": "Public Toilet Cleanliness Feedback System Locations in New Town Kolkata City",
+            "name": "feedback-system-name",
+            "instance": "newtown-kolkata",
+            "accessPolicy": "SECURE",
+            "description": "The physical coordinates of public toilet cleanliness feedback system locations (Feedback System) in New Town Kolkata city."
+          },
+          {
+            "id": "81fffc2c-cb48-4223-8681-48cdf527472a",
+            "label": "Point of Interest in New Town Kolkata City",
+            "name": "newtown-kolkata-point-of-interests",
+            "instance": "newtown-kolkata",
+            "description": "Point of Interests (POI) dataset provides intelligence on real world public places, such as installations of smart elements like public addressing systems, wifi and emergency call boxes in New Town Kolkata city."
+          },
+          {
+            "id": "c831f409-9562-4d49-a504-81d0a6bb26d4",
+            "name": "New Town Kolkata Green Smart City Corporation Limited",
+            "description": "Smart City"
+          }
+        ]
+      }
+    },
+    "iudx_wbtc": {
+      "source": "https://cos.iudx.org.in/iudx/cat/v1/search?q=%22WBTC%22&limit=100",
+      "result": {
+        "total": 0,
+        "metadata": []
+      }
+    },
+    "transitland_atlas": {
+      "source": "https://codeload.github.com/transitland/transitland-atlas/zip/refs/heads/main",
+      "result": {
+        "file_count": 800,
+        "record_count": 6262,
+        "worldwide_gtfs_rt_count": 939,
+        "regional_text_matches": []
+      }
+    }
+  }
+}

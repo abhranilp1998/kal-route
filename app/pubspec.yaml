@@ -1,5 +1,5 @@
 name: commute_planner
-description: "A new Flutter project."
+description: "Plan tomorrow's commute in Kolkata with public transit schedules."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.0+10100
+version: 1.2.0+10200
 
 environment:
   sdk: ^3.14.0
@@ -47,8 +47,12 @@ dependencies:
   latlong2: ^0.10.1
   geolocator: ^14.1.2
   http: ^1.6.0
+  archive: ^4.7.1
+  csv: ^7.0.0
   path_provider: ^2.1.6
   url_launcher: ^6.3.3
+  gtfs_realtime_bindings: ^1.2.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -75,6 +79,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/kolkata_water.json
+    - assets/rail-stations.json
+    - assets/live_networks.json
+    - assets/india_transit.json
+    - assets/open_networks.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

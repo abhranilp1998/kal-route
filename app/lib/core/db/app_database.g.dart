@@ -575,6 +575,37 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _viaPlaceIdMeta = const VerificationMeta(
+    'viaPlaceId',
+  );
+  @override
+  late final GeneratedColumn<int> viaPlaceId = GeneratedColumn<int>(
+    'via_place_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES places (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _breakMinutesMeta = const VerificationMeta(
+    'breakMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> breakMinutes = GeneratedColumn<int>(
+    'break_minutes',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<bool>(
+      '(via_place_id IS NULL AND break_minutes = 0) OR '
+      '(via_place_id IS NOT NULL AND via_place_id NOT IN (from_place_id, to_place_id) '
+      'AND break_minutes BETWEEN 5 AND 120)',
+    ),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -588,6 +619,8 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     routeJson,
     routeFetchedAt,
     routeSource,
+    viaPlaceId,
+    breakMinutes,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -678,6 +711,24 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
         ),
       );
     }
+    if (data.containsKey('via_place_id')) {
+      context.handle(
+        _viaPlaceIdMeta,
+        viaPlaceId.isAcceptableOrUnknown(
+          data['via_place_id']!,
+          _viaPlaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('break_minutes')) {
+      context.handle(
+        _breakMinutesMeta,
+        breakMinutes.isAcceptableOrUnknown(
+          data['break_minutes']!,
+          _breakMinutesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -733,6 +784,14 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
         DriftSqlType.string,
         data['${effectivePrefix}route_source'],
       ),
+      viaPlaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}via_place_id'],
+      ),
+      breakMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}break_minutes'],
+      )!,
     );
   }
 
@@ -765,6 +824,10 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   final String? routeJson;
   final DateTime? routeFetchedAt;
   final String? routeSource;
+
+  /// These survive pin moves and cache expiry so a replan keeps the stop.
+  final int? viaPlaceId;
+  final int breakMinutes;
   const TripRow({
     required this.id,
     required this.date,
@@ -777,6 +840,8 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     this.routeJson,
     this.routeFetchedAt,
     this.routeSource,
+    this.viaPlaceId,
+    required this.breakMinutes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -804,6 +869,10 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     if (!nullToAbsent || routeSource != null) {
       map['route_source'] = Variable<String>(routeSource);
     }
+    if (!nullToAbsent || viaPlaceId != null) {
+      map['via_place_id'] = Variable<int>(viaPlaceId);
+    }
+    map['break_minutes'] = Variable<int>(breakMinutes);
     return map;
   }
 
@@ -828,6 +897,10 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       routeSource: routeSource == null && nullToAbsent
           ? const Value.absent()
           : Value(routeSource),
+      viaPlaceId: viaPlaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(viaPlaceId),
+      breakMinutes: Value(breakMinutes),
     );
   }
 
@@ -850,6 +923,8 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       routeJson: serializer.fromJson<String?>(json['routeJson']),
       routeFetchedAt: serializer.fromJson<DateTime?>(json['routeFetchedAt']),
       routeSource: serializer.fromJson<String?>(json['routeSource']),
+      viaPlaceId: serializer.fromJson<int?>(json['viaPlaceId']),
+      breakMinutes: serializer.fromJson<int>(json['breakMinutes']),
     );
   }
   @override
@@ -869,6 +944,8 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       'routeJson': serializer.toJson<String?>(routeJson),
       'routeFetchedAt': serializer.toJson<DateTime?>(routeFetchedAt),
       'routeSource': serializer.toJson<String?>(routeSource),
+      'viaPlaceId': serializer.toJson<int?>(viaPlaceId),
+      'breakMinutes': serializer.toJson<int>(breakMinutes),
     };
   }
 
@@ -884,6 +961,8 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     Value<String?> routeJson = const Value.absent(),
     Value<DateTime?> routeFetchedAt = const Value.absent(),
     Value<String?> routeSource = const Value.absent(),
+    Value<int?> viaPlaceId = const Value.absent(),
+    int? breakMinutes,
   }) => TripRow(
     id: id ?? this.id,
     date: date ?? this.date,
@@ -898,6 +977,8 @@ class TripRow extends DataClass implements Insertable<TripRow> {
         ? routeFetchedAt.value
         : this.routeFetchedAt,
     routeSource: routeSource.present ? routeSource.value : this.routeSource,
+    viaPlaceId: viaPlaceId.present ? viaPlaceId.value : this.viaPlaceId,
+    breakMinutes: breakMinutes ?? this.breakMinutes,
   );
   TripRow copyWithCompanion(TripsCompanion data) {
     return TripRow(
@@ -920,6 +1001,12 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       routeSource: data.routeSource.present
           ? data.routeSource.value
           : this.routeSource,
+      viaPlaceId: data.viaPlaceId.present
+          ? data.viaPlaceId.value
+          : this.viaPlaceId,
+      breakMinutes: data.breakMinutes.present
+          ? data.breakMinutes.value
+          : this.breakMinutes,
     );
   }
 
@@ -936,7 +1023,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ..write('bufferMinutes: $bufferMinutes, ')
           ..write('routeJson: $routeJson, ')
           ..write('routeFetchedAt: $routeFetchedAt, ')
-          ..write('routeSource: $routeSource')
+          ..write('routeSource: $routeSource, ')
+          ..write('viaPlaceId: $viaPlaceId, ')
+          ..write('breakMinutes: $breakMinutes')
           ..write(')'))
         .toString();
   }
@@ -954,6 +1043,8 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     routeJson,
     routeFetchedAt,
     routeSource,
+    viaPlaceId,
+    breakMinutes,
   );
   @override
   bool operator ==(Object other) =>
@@ -969,7 +1060,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           other.bufferMinutes == this.bufferMinutes &&
           other.routeJson == this.routeJson &&
           other.routeFetchedAt == this.routeFetchedAt &&
-          other.routeSource == this.routeSource);
+          other.routeSource == this.routeSource &&
+          other.viaPlaceId == this.viaPlaceId &&
+          other.breakMinutes == this.breakMinutes);
 }
 
 class TripsCompanion extends UpdateCompanion<TripRow> {
@@ -984,6 +1077,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
   final Value<String?> routeJson;
   final Value<DateTime?> routeFetchedAt;
   final Value<String?> routeSource;
+  final Value<int?> viaPlaceId;
+  final Value<int> breakMinutes;
   const TripsCompanion({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
@@ -996,6 +1091,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     this.routeJson = const Value.absent(),
     this.routeFetchedAt = const Value.absent(),
     this.routeSource = const Value.absent(),
+    this.viaPlaceId = const Value.absent(),
+    this.breakMinutes = const Value.absent(),
   });
   TripsCompanion.insert({
     this.id = const Value.absent(),
@@ -1009,6 +1106,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     this.routeJson = const Value.absent(),
     this.routeFetchedAt = const Value.absent(),
     this.routeSource = const Value.absent(),
+    this.viaPlaceId = const Value.absent(),
+    this.breakMinutes = const Value.absent(),
   }) : date = Value(date),
        fromPlaceId = Value(fromPlaceId),
        toPlaceId = Value(toPlaceId),
@@ -1025,6 +1124,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Expression<String>? routeJson,
     Expression<DateTime>? routeFetchedAt,
     Expression<String>? routeSource,
+    Expression<int>? viaPlaceId,
+    Expression<int>? breakMinutes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1038,6 +1139,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       if (routeJson != null) 'route_json': routeJson,
       if (routeFetchedAt != null) 'route_fetched_at': routeFetchedAt,
       if (routeSource != null) 'route_source': routeSource,
+      if (viaPlaceId != null) 'via_place_id': viaPlaceId,
+      if (breakMinutes != null) 'break_minutes': breakMinutes,
     });
   }
 
@@ -1053,6 +1156,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Value<String?>? routeJson,
     Value<DateTime?>? routeFetchedAt,
     Value<String?>? routeSource,
+    Value<int?>? viaPlaceId,
+    Value<int>? breakMinutes,
   }) {
     return TripsCompanion(
       id: id ?? this.id,
@@ -1066,6 +1171,8 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       routeJson: routeJson ?? this.routeJson,
       routeFetchedAt: routeFetchedAt ?? this.routeFetchedAt,
       routeSource: routeSource ?? this.routeSource,
+      viaPlaceId: viaPlaceId ?? this.viaPlaceId,
+      breakMinutes: breakMinutes ?? this.breakMinutes,
     );
   }
 
@@ -1107,6 +1214,12 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     if (routeSource.present) {
       map['route_source'] = Variable<String>(routeSource.value);
     }
+    if (viaPlaceId.present) {
+      map['via_place_id'] = Variable<int>(viaPlaceId.value);
+    }
+    if (breakMinutes.present) {
+      map['break_minutes'] = Variable<int>(breakMinutes.value);
+    }
     return map;
   }
 
@@ -1123,7 +1236,9 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
           ..write('bufferMinutes: $bufferMinutes, ')
           ..write('routeJson: $routeJson, ')
           ..write('routeFetchedAt: $routeFetchedAt, ')
-          ..write('routeSource: $routeSource')
+          ..write('routeSource: $routeSource, ')
+          ..write('viaPlaceId: $viaPlaceId, ')
+          ..write('breakMinutes: $breakMinutes')
           ..write(')'))
         .toString();
   }
@@ -1154,6 +1269,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'places',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('trips', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'places',
@@ -1227,6 +1349,25 @@ final class $$PlacesTableReferences
     ).filter((f) => f.toPlaceId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_arrivingTripsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TripsTable, List<TripRow>> _stoppingTripsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.trips,
+    aliasName: 'places__id__trips__via_place_id',
+  );
+
+  $$TripsTableProcessedTableManager get stoppingTrips {
+    final manager = $$TripsTableTableManager(
+      $_db,
+      $_db.trips,
+    ).filter((f) => f.viaPlaceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stoppingTripsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1310,6 +1451,31 @@ class $$PlacesTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.trips,
       getReferencedColumn: (t) => t.toPlaceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableFilterComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stoppingTrips(
+    Expression<bool> Function($$TripsTableFilterComposer f) f,
+  ) {
+    final $$TripsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.viaPlaceId,
       builder:
           (
             joinBuilder, {
@@ -1452,6 +1618,31 @@ class $$PlacesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> stoppingTrips<T extends Object>(
+    Expression<T> Function($$TripsTableAnnotationComposer a) f,
+  ) {
+    final $$TripsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.viaPlaceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PlacesTableTableManager
@@ -1467,7 +1658,11 @@ class $$PlacesTableTableManager
           $$PlacesTableUpdateCompanionBuilder,
           (PlaceRow, $$PlacesTableReferences),
           PlaceRow,
-          PrefetchHooks Function({bool departingTrips, bool arrivingTrips})
+          PrefetchHooks Function({
+            bool departingTrips,
+            bool arrivingTrips,
+            bool stoppingTrips,
+          })
         > {
   $$PlacesTableTableManager(_$AppDatabase db, $PlacesTable table)
     : super(
@@ -1525,12 +1720,17 @@ class $$PlacesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({departingTrips = false, arrivingTrips = false}) {
+              ({
+                departingTrips = false,
+                arrivingTrips = false,
+                stoppingTrips = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (departingTrips) db.trips,
                     if (arrivingTrips) db.trips,
+                    if (stoppingTrips) db.trips,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -1575,6 +1775,26 @@ class $$PlacesTableTableManager
                           referencedColumn: 'to_place_id',
                           typedResults: items,
                         ),
+                      if (stoppingTrips)
+                        await $_getPrefetchedDataByColumns<
+                          PlaceRow,
+                          $PlacesTable,
+                          TripRow,
+                          $TripsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PlacesTableReferences
+                              ._stoppingTripsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PlacesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stoppingTrips,
+                          currentColumn: 'id',
+                          referencedColumn: 'via_place_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -1595,7 +1815,11 @@ typedef $$PlacesTableProcessedTableManager =
       $$PlacesTableUpdateCompanionBuilder,
       (PlaceRow, $$PlacesTableReferences),
       PlaceRow,
-      PrefetchHooks Function({bool departingTrips, bool arrivingTrips})
+      PrefetchHooks Function({
+        bool departingTrips,
+        bool arrivingTrips,
+        bool stoppingTrips,
+      })
     >;
 typedef $$TripsTableCreateCompanionBuilder = TripsCompanion Function({
   Value<int> id,
@@ -1609,6 +1833,8 @@ typedef $$TripsTableCreateCompanionBuilder = TripsCompanion Function({
   Value<String?> routeJson,
   Value<DateTime?> routeFetchedAt,
   Value<String?> routeSource,
+  Value<int?> viaPlaceId,
+  Value<int> breakMinutes,
 });
 typedef $$TripsTableUpdateCompanionBuilder = TripsCompanion Function({
   Value<int> id,
@@ -1622,6 +1848,8 @@ typedef $$TripsTableUpdateCompanionBuilder = TripsCompanion Function({
   Value<String?> routeJson,
   Value<DateTime?> routeFetchedAt,
   Value<String?> routeSource,
+  Value<int?> viaPlaceId,
+  Value<int> breakMinutes,
 });
 
 final class $$TripsTableReferences
@@ -1656,6 +1884,23 @@ final class $$TripsTableReferences
       $_db.places,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_toPlaceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PlacesTable _viaPlaceIdTable(_$AppDatabase db) =>
+      db.places.createAlias('trips__via_place_id__places__id');
+
+  $$PlacesTableProcessedTableManager? get viaPlaceId {
+    final $_column = $_itemColumn<int>('via_place_id');
+    if ($_column == null) return null;
+    final manager = $$PlacesTableTableManager(
+      $_db,
+      $_db.places,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_viaPlaceIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -1717,6 +1962,11 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get breakMinutes => $composableBuilder(
+    column: $table.breakMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PlacesTableFilterComposer get fromPlaceId {
     final $$PlacesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -1744,6 +1994,29 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
     final $$PlacesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.toPlaceId,
+      referencedTable: $db.places,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableFilterComposer(
+            $db: $db,
+            $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PlacesTableFilterComposer get viaPlaceId {
+    final $$PlacesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.viaPlaceId,
       referencedTable: $db.places,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -1818,6 +2091,11 @@ class $$TripsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get breakMinutes => $composableBuilder(
+    column: $table.breakMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PlacesTableOrderingComposer get fromPlaceId {
     final $$PlacesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1845,6 +2123,29 @@ class $$TripsTableOrderingComposer
     final $$PlacesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.toPlaceId,
+      referencedTable: $db.places,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableOrderingComposer(
+            $db: $db,
+            $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PlacesTableOrderingComposer get viaPlaceId {
+    final $$PlacesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.viaPlaceId,
       referencedTable: $db.places,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -1907,6 +2208,11 @@ class $$TripsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get breakMinutes => $composableBuilder(
+    column: $table.breakMinutes,
+    builder: (column) => column,
+  );
+
   $$PlacesTableAnnotationComposer get fromPlaceId {
     final $$PlacesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -1952,6 +2258,29 @@ class $$TripsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$PlacesTableAnnotationComposer get viaPlaceId {
+    final $$PlacesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.viaPlaceId,
+      referencedTable: $db.places,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlacesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$TripsTableTableManager
@@ -1967,7 +2296,11 @@ class $$TripsTableTableManager
           $$TripsTableUpdateCompanionBuilder,
           (TripRow, $$TripsTableReferences),
           TripRow,
-          PrefetchHooks Function({bool fromPlaceId, bool toPlaceId})
+          PrefetchHooks Function({
+            bool fromPlaceId,
+            bool toPlaceId,
+            bool viaPlaceId,
+          })
         > {
   $$TripsTableTableManager(_$AppDatabase db, $TripsTable table)
     : super(
@@ -1993,6 +2326,8 @@ class $$TripsTableTableManager
                 Value<String?> routeJson = const Value.absent(),
                 Value<DateTime?> routeFetchedAt = const Value.absent(),
                 Value<String?> routeSource = const Value.absent(),
+                Value<int?> viaPlaceId = const Value.absent(),
+                Value<int> breakMinutes = const Value.absent(),
               }) => TripsCompanion(
                 id: id,
                 date: date,
@@ -2005,6 +2340,8 @@ class $$TripsTableTableManager
                 routeJson: routeJson,
                 routeFetchedAt: routeFetchedAt,
                 routeSource: routeSource,
+                viaPlaceId: viaPlaceId,
+                breakMinutes: breakMinutes,
               ),
           createCompanionCallback:
               ({
@@ -2019,6 +2356,8 @@ class $$TripsTableTableManager
                 Value<String?> routeJson = const Value.absent(),
                 Value<DateTime?> routeFetchedAt = const Value.absent(),
                 Value<String?> routeSource = const Value.absent(),
+                Value<int?> viaPlaceId = const Value.absent(),
+                Value<int> breakMinutes = const Value.absent(),
               }) => TripsCompanion.insert(
                 id: id,
                 date: date,
@@ -2031,6 +2370,8 @@ class $$TripsTableTableManager
                 routeJson: routeJson,
                 routeFetchedAt: routeFetchedAt,
                 routeSource: routeSource,
+                viaPlaceId: viaPlaceId,
+                breakMinutes: breakMinutes,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2040,57 +2381,68 @@ class $$TripsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({fromPlaceId = false, toPlaceId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (fromPlaceId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.fromPlaceId,
-                        referencedTable: $$TripsTableReferences
-                            ._fromPlaceIdTable(db),
-                        referencedColumn: $$TripsTableReferences
-                            ._fromPlaceIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (toPlaceId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.toPlaceId,
-                        referencedTable: $$TripsTableReferences._toPlaceIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$TripsTableReferences
-                            ._toPlaceIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({fromPlaceId = false, toPlaceId = false, viaPlaceId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (fromPlaceId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.fromPlaceId,
+                            referencedTable: $$TripsTableReferences
+                                ._fromPlaceIdTable(db),
+                            referencedColumn: $$TripsTableReferences
+                                ._fromPlaceIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (toPlaceId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.toPlaceId,
+                            referencedTable: $$TripsTableReferences
+                                ._toPlaceIdTable(db),
+                            referencedColumn: $$TripsTableReferences
+                                ._toPlaceIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (viaPlaceId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.viaPlaceId,
+                            referencedTable: $$TripsTableReferences
+                                ._viaPlaceIdTable(db),
+                            referencedColumn: $$TripsTableReferences
+                                ._viaPlaceIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2107,7 +2459,11 @@ typedef $$TripsTableProcessedTableManager =
       $$TripsTableUpdateCompanionBuilder,
       (TripRow, $$TripsTableReferences),
       TripRow,
-      PrefetchHooks Function({bool fromPlaceId, bool toPlaceId})
+      PrefetchHooks Function({
+        bool fromPlaceId,
+        bool toPlaceId,
+        bool viaPlaceId,
+      })
     >;
 
 class $AppDatabaseManager {

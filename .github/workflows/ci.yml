@@ -38,12 +38,19 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Drift codegen is up to date
         run: |
-          dart run build_runner build --delete-conflicting-outputs
-          git diff --exit-code -- . || { echo "::error::Generated code is stale. Run 'dart run build_runner build --delete-conflicting-outputs' and commit."; exit 1; }
+          dart run build_runner build
+          git diff --exit-code -- . || { echo "::error::Generated code is stale. Run 'dart run build_runner build' and commit."; exit 1; }
           test -z "$(git status --porcelain -- .)" || { git status --porcelain -- .; echo "::error::build_runner produced untracked files"; exit 1; }
       - name: dart format (hand-written code)
         run: git ls-files -z '*.dart' | grep -zv -e '\.g\.dart$' -e '/generated/' | xargs -0 dart format --output=none --set-exit-if-changed
       - run: flutter analyze
+      - name: Check rail station map and offline provider contracts
+        working-directory: .
+        run: |
+          cmp research/kolkata/rail-stations.json app/assets/rail-stations.json
+          python3 -B -m unittest discover -s tools -p 'test_*.py'
+      - name: Verify current Kolkata transit and place feeds
+        run: flutter test tool/check_feed.dart --reporter expanded
       - name: flutter test (with coverage)
         run: flutter test --coverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -95,6 +102,13 @@ jobs:
           if-no-files-found: ignore
       - name: flutter build web (release)
         run: flutter build web --release
+      - name: Verify browser installation, guided first run and offline reopening
+        run: |
+          python3 -m http.server 8137 --bind 127.0.0.1 --directory build/web >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8137/ >/dev/null && break; sleep 1; done
+          node ../tools/check_mobile_install.js http://127.0.0.1:8137/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-build
@@ -122,6 +136,10 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --debug
+      - name: Check merged Android permissions and intents
+        run: |
+          set -eo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print build/app/outputs/flutter-apk/app-debug.apk | python3 ../tools/check_android_manifest.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-debug-apk
@@ -174,4 +192,4 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
           working-directory: app
-          script: flutter test integration_test/app_flow_test.dart -d emulator-5554 --reporter expanded
+          script: flutter test integration_test/first_run_test.dart integration_test/app_flow_test.dart -d emulator-5554 --reporter expanded

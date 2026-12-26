@@ -37,7 +37,7 @@ void main() {
     expect(NominatimGeocoder.parseReverse('{"error": "Unable to geocode"}', 1, 2), isNull);
   });
 
-  test('sends policy-compliant requests, spaces them >= 1 s, and caches', () async {
+  test('identifies requests, enforces the configured spacing, and caches', () async {
     final times = <DateTime>[];
     final requests = <http.Request>[];
     final client = MockClient((req) async {
@@ -76,5 +76,65 @@ void main() {
     expect(await g.search('ab'), isEmpty);
     expect(calls, 0);
     await expectLater(g.search('Esplanade'), throwsA(isA<GeocodingException>()));
+  });
+
+  test('coalesces concurrent identical queries and respects distinct result limits', () async {
+    final seen = <Uri>[];
+    final g = NominatimGeocoder(
+      client: MockClient((req) async {
+        seen.add(req.url);
+        return http.Response(searchBody, 200);
+      }),
+      baseUrl: 'https://geo.example.org/api/',
+      minInterval: Duration.zero,
+    );
+    final hits = await Future.wait([g.search('Kalighat'), g.search(' kalighat ')]);
+    expect(hits.every((r) => r.length == 2), isTrue);
+    expect(seen.single.path, '/api/search');
+    expect(await g.search('Kalighat', limit: 1), hasLength(1));
+    expect(seen.last.queryParameters['limit'], '1');
+    expect(seen, hasLength(2));
+  });
+
+  test('on 429 the whole queue backs off before retrying uncached failures', () async {
+    var now = DateTime(2026, 12, 1);
+    var calls = 0;
+    final g = NominatimGeocoder(
+      client: MockClient((_) async {
+        calls++;
+        if (calls == 1) return http.Response('too fast', 429, headers: {'retry-after': '5'});
+        return http.Response(searchBody, 200);
+      }),
+      minInterval: Duration.zero,
+      clock: () => now,
+    );
+    await Future.wait([
+      expectLater(g.search('Esplanade'), throwsA(isA<GeocodingException>())),
+      expectLater(g.reverse(22.55, 88.35), throwsA(isA<GeocodingException>())),
+    ]);
+    expect(calls, 1);
+    now = now.add(const Duration(seconds: 6));
+    expect(await g.search('Esplanade'), hasLength(2));
+    expect(calls, 2);
+  });
+
+  test('rejects insecure endpoints and invalid pins before sending requests', () async {
+    final g = NominatimGeocoder(
+      client: MockClient((_) async => fail('Unexpected request')),
+      baseUrl: 'http://example.org/',
+    );
+    await expectLater(g.search('Esplanade'), throwsA(isA<GeocodingException>()));
+    await expectLater(g.reverse(double.nan, 88.35), throwsA(isA<GeocodingException>()));
+  });
+
+  test('skips malformed results without dropping valid coordinates', () {
+    const mixed = '''
+      [null, {}, {"lat":"NaN","lon":"88","display_name":"bad"},
+       {"lat":22.55,"lon":180.4,"display_name":"bad"},
+       {"lat":"22.55","lon":"88.35","display_name":"Good","address":true}]
+    ''';
+    expect(NominatimGeocoder.parseSearch(mixed).single.shortName, 'Good');
+    expect(() => NominatimGeocoder.parseSearch('[{}]'), throwsA(isA<GeocodingException>()));
+    expect(NominatimGeocoder.parseReverse('{"lat":"NaN","display_name":"Bad"}', 22.5, 88), isNull);
   });
 }

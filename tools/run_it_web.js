@@ -32,6 +32,7 @@ const [vw, vh] = (process.env.IT_VIEWPORT || '390x844').split('x').map(Number);
   });
 
   await page.goto(`http://localhost:${port}/`);
+  await page.locator("#browse").click();
   const t0 = Date.now();
   while (!passed && !failed && Date.now() - t0 < timeoutMs) {
     try {

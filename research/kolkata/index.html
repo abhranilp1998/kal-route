@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Kolkata transit feeds · Kal Route</title>
+<style>
+:root{--ink:#172f2e;--deep:#102e2d;--green:#006b5a;--lime:#cbf089;--line:#d9dfd9;--muted:#506560;--pale:#eff4ec;--white:#fff;--warm:#f6f6f0}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--warm);font:15px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.13;letter-spacing:-.035em}
+a{color:var(--green);font-weight:620;text-underline-offset:3px}
+button,a,input,select,textarea{touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #c6d1cc;background:white;border-radius:9px;padding:10px 14px}
+input,select{min-height:45px;max-width:100%;width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover,summary:hover{color:var(--green);background:#eef5e8}
+:focus-visible{outline:3px solid #d58816;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1230px;margin:auto;padding:0 35px}
+header{background:var(--deep);color:white}
+.brand,.bar,nav,.source-top,.tools,.meta,.result-head,.pill,.actions,.note,.quick{display:flex;align-items:center;gap:10px}
+.bar,.result-head{justify-content:space-between}
+.bar{height:73px;border-bottom:1px solid #30504a}
+.brand{font-size:20px;font-weight:760;letter-spacing:-.7px}
+.brand svg{width:32px;height:32px}
+.meta{gap:18px;font-size:13px;color:#d1dfd7}
+.pill{background:#3d3d27;border:1px solid #715b34;color:#ffcf81;padding:5px 12px;border-radius:24px;font-weight:650}
+.pill:before{content:"";background:linear-gradient(90deg,#ffcf81 33%,transparent 33%,transparent 66%,#ffcf81 66%);width:9px;height:11px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:38px 0 40px}
+.tag,small,label,.number{font:650 11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.095em;text-transform:uppercase}
+.tag{color:var(--lime)}
+h1{font-size:clamp(37px,4.5vw,60px);letter-spacing:-.057em;margin:6px 0 13px}
+.hero p{max-width:620px;color:#d6e5df;font-size:16px}
+.map{width:34%;max-width:380px;flex:none}
+.navback{background:white;border-bottom:1px solid var(--line)}
+nav{gap:31px;overflow:auto;scrollbar-width:thin}
+nav button{border:none;border-radius:0;background:none;color:var(--muted);padding:18px 1px 14px;border-bottom:4px solid transparent;white-space:nowrap}
+nav button[aria-pressed=true]{color:#006652;border-color:#00836a}
+section{padding:25px 0 10px}
+.tools{margin-bottom:19px;display:grid;grid-template-columns:minmax(230px,1fr) minmax(155px,200px) minmax(164px,210px) auto}
+.primary{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover{background:#00554a;color:white}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:14px}
+.search input{padding-left:42px}
+.grid{display:grid;grid-template-columns: minmax(320px, .87fr) minmax(400px, 1.25fr);gap:23px;align-items:start}
+.box{background:white;border-radius:17px;border:1px solid var(--line);overflow:hidden}
+.padded{padding:clamp(20px,2.5vw,34px)}
+.result-head{padding:13px 19px;background:#f9faf6;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600}
+.link{padding:3px;border:none;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#list{max-height:690px;overflow:auto;scrollbar-width:thin}
+.entry{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:0;padding:16px 18px;text-align:left}
+.entry+.entry{border-top:1px solid #e6ebe7}
+.entry[aria-pressed=true]{background:#e5f3ed;box-shadow:inset 4px 0 var(--green)}
+.entry strong{font-size:16px;letter-spacing:-.02em}
+.entry div:nth-child(2){flex:1;min-width:0}
+.entry span{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:3px}
+.icon{height:38px;width:38px;display:grid;place-items:center;border-radius:10px;background:#e4edfa;color:#325a97;flex:none}
+.icon.Bus{background:#e2f2e2;color:#146850}.icon.Ferry{background:#def2f6;color:#00697a}.icon.Metro{background:#fdeede;color:#96510a}.icon.Tram,.icon.Auto{background:#ede8fc;color:#594495}
+.icon svg{width:22px;height:22px}
+.icon.all{background:#eff0eb;color:#485854}
+.chevron{font-size:22px;font-weight:400;color:#70807d}
+small{color:#536963;line-height:1.55}
+.badge{display:inline-block;background:#eaf0ea;color:#3e5752;border-radius:6px;font-size:12px;padding:4px 10px;font-weight:650;letter-spacing:0}
+.Pilot{background:#ceecdd;color:#065441}
+.Enquire{background:#e0ecfa;color:#244c84}
+.Review{background:#fcf0da;color:#86541a}
+.source-top{gap:11px;flex-wrap:wrap}
+h2{font-size:clamp(28px,3vw,39px);margin:14px 0 7px}
+h3{font-size:20px}
+.subtitle{font-weight:620;color:var(--green);font-size:16px}
+.copy{margin-top:18px;font-size:16px}
+.data{margin-top:21px;padding-top:20px;border-top:1px solid var(--line)}
+.data p, .data h3{margin-top:6px}
+.actions{gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions a{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;text-decoration:none}
+.actions a:hover{border-color:var(--green)}.actions a:after{content:" ↗";font-weight:500}
+.note{align-items:flex-start;background:#f1f6ea;padding:18px;display:block;border-radius:12px;margin:20px 0 5px}
+.note p{margin-top:5px}
+.who{overflow-wrap:anywhere;font-weight:650;font-size:14px;margin:13px 0 0;color:#254b43}
+details{margin:16px 0 0;border:1px solid #b6d0c3;border-radius:10px;overflow:hidden}
+summary{cursor:pointer;color:var(--green);font-weight:650;padding:12px 15px}
+.inquiry{padding:0 15px 16px}
+textarea{display:block;resize:vertical;width:100%;min-height:272px;font-size:14px;line-height:1.55}
+.muted{color:var(--muted);font-size:14px}
+#detail{overflow-wrap:anywhere}
+#back{display:none}
+footer{padding:20px 0 32px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:8px 25px;flex-wrap:wrap;justify-content:space-between}
+footer a{font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.step{border-top:3px solid #338879;padding:20px 25px;border-radius:2px 2px 14px 14px;background:white}
+.step h3{margin:8px 0 11px}
+.step p+p{margin-top:12px}
+.step button{margin:10px 7px 0 0}
+.number{color:var(--green)}
+.caption{margin:6px 0 16px;color:var(--muted);max-width:760px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fields input{display:block;font:500 18px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin-top:5px}
+.quick{margin:18px 0;flex-wrap:wrap}
+.quick button{font-size:13px}
+#estimate{background:var(--deep);color:white}
+#estimate h2{font-size:48px;color:var(--lime);font-variant-numeric:tabular-nums;margin:10px 0}
+#estimate p{color:#d4e4df}
+#estimate a{color:white}
+#estimate .data{border-color:#44615d}
+#estimate small{color:#b8d3c7}
+#planName{font-size:24px;margin-bottom:9px}
+#stationSearch{max-width:530px}
+.scroller{max-height:490px;overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{font-size:12px;color:#435953;background:#edf2ea;position:sticky;top:0}
+th,td{border-bottom:1px solid var(--line);padding:12px 20px;overflow-wrap:anywhere}
+code{color:#00604c;font:550 13px/1.4 ui-monospace,Menlo,monospace}
+#stations p a{font-size:inherit}
+@media(max-width:850px){
+ .wrap{padding:0 21px}.tools{grid-template-columns:1fr 1fr auto}.search{grid-column:1/-1}
+ .grid{grid-template-columns:minmax(265px,.8fr) minmax(340px,1fr);gap:12px}
+ .entry{padding:14px 12px}.icon{height:31px;width:31px}.map{width:28%}
+ .hero{padding:29px 0}.hero p{font-size:15px}
+}
+@media(max-width:690px){
+ .grid,.steps{grid-template-columns:1fr}.bar{height:60px}.meta time,.map{display:none}
+ .brand{font-size:18px}.pill{font-size:12px;padding:5px 10px}
+ .wrap{padding:0 15px}.hero{padding:24px 0}.hero p{font-size:14px}
+ nav{gap:16px}nav button{font-size:13px;padding-top:14px}
+ .tools{grid-template-columns:1fr 1fr;gap:8px}.tools select{padding-left:6px;font-size:14px}
+ .tools>.primary{grid-column:1/-1;font-size:14px;padding:8px}
+ section{padding-top:16px}#list{max-height:none}
+ #directory:not(.reading) #detail,.reading #results,.reading .tools{display:none}
+ #back{display:inline-block;margin-bottom:15px}
+ th,td{padding:10px;font-size:13px}code{font-size:12px}
+ .fields{gap:10px}.step{padding:18px}.tag{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="bar"><div class="brand">
+<svg viewBox="0 0 38 38" aria-hidden="true"><rect x="0" y="0" width="38" height="38" fill="#cbf089" rx="11"/><path d="M10 27V10m0 10h5L26 9M15 20l11 9" fill="none" stroke="#123d36" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="9" r="3.2" fill="#123d36"/><circle cx="26" cy="29" r="3.2" fill="#123d36"/></svg>
+Kal Route</div>
+<div class="meta"><time datetime="2026-12-25">25 December 2026</time><span class="pill">Release on hold</span></div></div>
+<div class="hero"><div><div class="tag">Kolkata &nbsp; / &nbsp; Provider research</div><h1>Kolkata transit feeds</h1>
+<p>29 train numbers checked on NTES across 27 corridors. Some platform listings differed. Direct API access is pending.</p></div>
+<svg class="map" viewBox="0 0 372 146" aria-hidden="true">
+<g stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#bfe37a" d="M8 109H59L124 44H215L244 15H349"/>
+<path stroke="#6cb7ed" d="M39 17H84L148 81H242L290 129H356"/>
+<path stroke="#ebaa69" d="M90 132H141L191 82H261L300 43H359"/>
+</g><g stroke="#102e2d" fill="white" stroke-width="3">
+<circle cx="8" cy="109" r="7"/><circle cx="349" cy="15" r="7"/><circle cx="39" cy="17" r="7"/><circle cx="356" cy="129" r="7"/><circle cx="90" cy="132" r="7"/><circle cx="359" cy="43" r="7"/>
+<circle cx="70" cy="98" r="5"/><circle cx="166" cy="44" r="5"/><circle cx="290" cy="15" r="5"/><circle cx="307" cy="129" r="5"/><circle cx="325" cy="43" r="5"/>
+<circle cx="117.5" cy="50.5" r="11"/><circle cx="191" cy="81" r="10"/><circle cx="242" cy="81" r="10"/></g></svg>
+</div></div></header>
+<div class="navback"><nav class="wrap" aria-label="Research sections">
+<button data-panel="directory" aria-pressed="true">Directory</button>
+<button data-panel="pilot" aria-pressed="false">Pilot plan</button>
+<button data-panel="cost" aria-pressed="false">Call budget</button>
+<button data-panel="stations" aria-pressed="false">Rail stations</button>
+</nav></div>
+<main class="wrap">
+<section id="directory" aria-label="Feed directory">
+<div class="tools">
+<div class="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#52615f" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg>
+<input type="search" id="search" aria-label="Search providers" placeholder="Search by source, signal or corridor"></div>
+<select id="mode" aria-label="Filter transport mode"><option value="">All modes</option></select>
+<select id="access" aria-label="Filter access type"><option value="">All access types</option></select>
+<button id="csv" class="primary">Export CSV ↓</button>
+</div>
+<div class="grid">
+<div class="box" id="results"><div class="result-head"><span id="count" aria-live="polite"></span><button id="reset" class="link">Clear filters</button></div><div id="list"></div></div>
+<article class="box padded" id="detail" aria-label="Selected source"></article>
+</div>
+</section>
+<section id="pilot" hidden>
+<div class="box padded"><small>Recommended sequence</small><h2>Request official access</h2>
+<p class="caption">A published API is a lead. A pilot needs permission, a matching run, a fresh observation and a clear explanation for riders. Open a source below to copy a tailored enquiry.</p>
+<div class="steps">
+<div class="step"><span class="number">01 &nbsp; Suburban rail</span><h3>Start with Indian Railways</h3>
+<p>Ask the Ministry of Railways and CRIS about licensing. The <a href="https://negd.gov.in/wp-content/uploads/2025/01/UMANG-BE-RFP_Final_0_compressed.pdf#page=148" rel="noopener" target="_blank">UMANG integration</a> is a precedent. Private access is unverified. Nine comparisons with Loko included a matching cancellation and different arrival estimates. Confirm the platform at the station.</p>
+<p><a href="https://loko.devh.in" rel="noopener" target="_blank">Train data by Loko</a> · Check only on request. Seek RailCore and RailRadar samples for ongoing updates. Keep paid keys on a server.</p>
+<div data-go="5,2,0,3"></div></div>
+<div class="step"><span class="number">02 &nbsp; Bus and metro</span><h3>Request operators’ stop IDs</h3>
+<p>Request WBTC airport services VS-1, VS-2 and AC-39 in both directions. Ask <a href="https://nkdamar.org/iccc" rel="noopener" target="_blank">New Town</a> for arrivals at two stop displays. Its public catalogue describes equipment locations. Ask Metro Railway for Blue and Green platform predictions at Esplanade.</p>
+<p>Private routes 230 and 45B need operator consent. A three-phone <a href="https://addtransit.com/pricing.php" rel="noopener" target="_blank">AddTransit</a> trial would cost US$45 per month for tracking. The timetable estimates the service interval.</p><div data-go="1,4,6"></div></div>
+<div class="step"><span class="number">03 &nbsp; Integration</span><h3>Keep the access models separate</h3>
+<p>Use the existing public GTFS Realtime input only for licensed, full Protobuf or JSON snapshots. A commercial lookup needs a private, trip-specific backend that returns only the display fields allowed by the provider.</p>
+<p>Show the source, latest observation and planned time together. Keep any estimated positions clearly separate from measured ones. Drop observations older than 90 seconds.</p></div>
+<div class="step"><span class="number">04 &nbsp; Release decision</span><h3>Keep the hold in force</h3>
+<p>Test early, delayed, cancelled, skipped, stale and mismatched services against actual operating runs. Require advancing source timestamps, documented usage rights and manual review of covered lines.</p>
+<p>A successful lookup does not clear the release gate. Show estimates for every unsupported leg. Leave publishing disabled until explicitly approved.</p></div>
+</div>
+<div class="note"><strong>What the catalogue search found</strong><p>Reclaim’s Kolkata and WBTC entries show no live positions, arrivals or alerts. Mobility Database’s India-tagged real-time record was in Delhi. Transitland Atlas yielded no Kolkata name match. New Town’s IUDX record describes display locations. Incomplete metadata and private agreements limit this search.</p></div>
+</div></section>
+<section id="cost" hidden>
+<div class="grid">
+<div class="box padded"><small>RailCore planning estimate</small><h2>Shared station boards</h2>
+<p class="caption">Model a shared, authorized backend fetching one board per call during service hours. Count each station once per interval, across all users.</p>
+<div class="fields">
+<label>Stations<input id="boards" type="number" min="1" max="355" value="2"></label>
+<label>Hours per day<input id="hours" type="number" min="1" max="24" value="8"></label>
+<label>Days per month<input id="days" type="number" min="1" max="31" value="30"></label>
+<label>Seconds per call<input id="seconds" type="number" min="1" max="3600" value="60"></label>
+</div><div class="quick"><button data-case="2,8,30,60">Two stations</button><button data-case="2,24,30,30">24-hour service</button></div>
+<p class="muted">Assumes evenly spaced requests. Retries, per-train queries, taxes and other API calls are excluded. Confirm permitted polling with the provider. RailCore advertises six months of Starter for eligible open-source projects. Eligibility for Kal Route remains unconfirmed.</p></div>
+<div class="box padded" id="estimate" aria-live="polite"></div></div>
+</section>
+<section id="stations" hidden><div class="box padded">
+<small>Calcutta Transport &nbsp; / &nbsp; Version 20261006</small><h2>Rail station codes</h2>
+<p class="caption">355 matched stations across 1,637 train runs and 29,664 scheduled calls. Station codes help match a timetable to a provider. They do not indicate live coverage.</p>
+<input id="stationSearch" type="search" placeholder="Try Sealdah, HWH or rail_shalimar" aria-label="Find stations">
+<div class="result-head" style="margin-top:18px"><span id="total" aria-live="polite"></span><button id="clearStation" class="link">Clear</button></div>
+<div class="scroller"><table><thead><tr><th>Station</th><th>IR code</th><th>GTFS stop</th></tr></thead><tbody id="matches"></tbody></table></div>
+<p class="muted" style="margin-top:18px">Station mapping derived from <a href="https://github.com/arkodeepg/calcutta-transport/blob/main/data/rail/stops.csv">Calcutta Transport</a> and © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. <a href="https://github.com/arkodeepg/calcutta-transport/blob/main/CREDITS.md">Source credits</a></p></div></section>
+</main>
+<footer><div class="wrap"><span>25 Dec 2026 · Local research snapshot · No automatic API requests</span><span>Prices in INR unless specified · Confirm scope and terms before purchase</span></div></footer>
+<noscript>Enable local JavaScript for the directory, or open providers.csv.</noscript>
+
+<script type="application/json" id="providers">
+[
+["RailCore","Rail","Paid API","Pilot","Station boards and delays","500 calls/month for evaluation, 100/day. Starter ₹699/month for 40,000 calls.","Sealdah and Howrah have public station boards. The API separates reported and forecast times from schedules. Kolkata local-train coverage and actual report age still need a trial.","Request read-only live:read access for HWH and SDAH. Ask for 34164 and 38305, origin dates and stale examples. Confirm app-only derived results, fetch-time display and retention. No raw public relay.","RailCore contact form","rail",{"Contact":"https://railcore.tech/contact","Sealdah":"https://railcore.tech/tools/live-station/sdah","Howrah":"https://railcore.tech/tools/live-station/hwh","Station API":"https://railcore.tech/docs/api/live-station-board","Train API":"https://railcore.tech/docs/api/live-train","Limits & fees":"https://railcore.tech/pricing","API terms":"https://railcore.tech/legal/api-terms"}],
+["WBTC & Yatri Sathi","Bus","Official","Pilot","Bus locations and arrival estimates","Partnership enquiry. No published feed price verified.","The state passenger app advertises tracking. Namma Yatri announced 60 buses on 16 routes at launch. Expansion announcements do not establish which vehicles report today.","Ask WBTC operations and West Bengal IT&E for live coverage, a licensed sample and a stop list for VS-1, VS-2 and AC-39 in both directions. Ask separately about private route 45B. No app scraping.","mdwbtc2020@gmail.com · yatrisathi.support@wb.gov.in","bus",{"WBTC directory p. 6":"https://www.calcuttatramways.com/wp-content/uploads/2026/10/rti_disclosure_detailed_report_final_new.pdf#page=6","State app":"https://play.google.com/store/apps/details?id=in.juspay.jatrisaathi&hl=en","Launch scope":"https://www.linkedin.com/posts/nammayatri_yatrisathi-whereismybus-govtofwestbengal-activity-7327281462121062400-4gxU","Owner & terms":"https://www.yatrisathi.in/Terms%20Of%20Use%20-%20YatriSathi.pdf"}],
+["Loko","Rail","Public API","Pilot","Rider-requested train status","Free for direct app lookups with attribution. Separate agreement for automation.","Follow-up checks on nine trains included a matched cancellation for 37118. Times and listed platforms can differ from NTES. Confirm on site.","Ask about numbered suburban trains and timestamp provenance. Support only a deliberate rider action with visible linked credit. Do not run polls, server jobs, scripts, bulk queries or headless tests against the public API.","satya@devh.in","loko",{"Access rules":"https://loko.devh.in/docs","Train fields":"https://loko.devh.in/docs/live-train-status","Board fields":"https://loko.devh.in/docs/station-board","Contact":"https://devh.in/contact/"}],
+["RailRadar","Rail","Paid API","Pilot","Local train positions and ETAs","Enterprise quote for live suburban service. General Developer ₹999/month for 30,000 calls.","Kolkata is in the local-train directory. Its train numbers alone establish no live entitlement. Passenger GPS, timetable and model signals can all contribute to results.","Request an Enterprise sample on 34164 and 38305. Ask which fields indicate a measured event, the last GPS report time and when the model takes over. Require written approval before any bulk redistribution.","contact@railradar.in","rail",{"Local directory":"https://railradar.in/docs/suburban-local-trains","Train API":"https://railradar.in/docs/live-train-status","Example 34164":"https://railradar.in/train-status/34164","Example 38305":"https://railradar.in/train-status/38305","Pricing":"https://railradar.in/pricing","Terms":"https://railradar.in/terms","Contact":"https://railradar.in/contact"}],
+["New Town • NKDA","Bus","Official","Pilot","Stop arrival estimates","Request access through the development authority.","The authority describes expected arrival displays for 600 buses at 29 stops. The IUDX listing describes display sites. Neither establishes an accessible stream or its current uptime.","Request read-only arrivals from the RPIDS team with display-to-stop IDs, route direction, source update times, skipped stops and uptime. Start with two stops in New Town.","helpdesk@nkda.in","stop",{"NKDA system":"https://www.nkdamar.org/iccc","Smart city project":"https://www.newtowngreencity.in/pan-projects/","PIS metadata":"https://cos.iudx.org.in/iudx/cat/v1/item?id=21e1ef27-3af8-4303-9a00-e9236aa63909","Contact":"https://www.nkdamar.org/contact-us"}],
+["CRIS • NTES","Rail","Official","Pilot","Rail operations and exceptions","Institutional agreement. No open third-party key verified.","NTES provides passenger status, expected arrival, cancellation, diversion and rescheduling information. Railway station display interfaces are restricted to authorized uses.","Seek a passenger information agreement through CRIS and Eastern and South Eastern Railway. Ask for Kolkata EMUs, train-run identity, partial cancellations and display rights. Do not reuse station-board credentials.","contactus@cris.org.in · Kolkata office 033-22425909","ntes",{"Passenger enquiry":"https://enquiry.indianrail.gov.in/mntes/","Passenger terms":"https://enquiry.indianrail.gov.in/mntes/disclaimerDisplay.html","CRIS project":"https://cris.org.in/loadpage?page=proNTES","Railway interface scope":"https://rb.indianrailways.gov.in/uploads/directorate/tele_comm/ImpLetters/API_based_NTES-IPIS_Integration.pdf#page=44","Howrah office":"https://er.indianrailways.gov.in/ministry/our-division/preview/129"}],
+["Metro Railway Kolkata","Metro","Official","Pilot","Platform ETAs and disruptions","Ask the operating authority for a pilot.","Blue and Green line notices and schedules are available. A verified external stream of train arrivals or platform updates was not identified. Ticketing access does not imply this capability.","Ask the Traffic Department for the passenger information feed at Esplanade and a second interchange, line and direction IDs, update cadence and disruption notices. Seek Blue and Green first, then remaining lines.","Traffic Department · PCOM 033-22264227","metro",{"Official directory":"https://mtp.indianrailways.gov.in/connect/directory/preview/160","Traffic office":"https://mtp.indianrailways.gov.in/connect/rti/preview/162","Blue line":"https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/128","Green line":"https://mtp.indianrailways.gov.in/offerings/schemes-and-services/preview/129"}],
+["West Bengal IWT & ASPL","Ferry","Official","Enquire","Hooghly ferry positions","Operator approval and vessel assignments needed.","ASPL describes a ferry AIS deployment for inland water transport. This is vendor evidence. The extent of reporting, rights and link to scheduled crossings need confirmation from the operator.","Ask the Directorate for a pilot roster of passenger vessel identifiers, assigned crossings and operating windows. Verify terminal departures and operator permissions before interpreting a position.","Directorate of Inland Water Transport · 033-24757986","ferry",{"Directorate":"https://transport.wb.gov.in/about-us/department-at-a-glance/directorate/directorate-iwt/","Directory":"https://transport.wb.gov.in/about-us/departmental-functionaries/","Vendor report":"https://www.asplindia.in/blog/ais-tracking-hooghly-river-ferries-2025"}],
+["WBTC tram operations","Tram","Official","Enquire","Actual departures and suspensions","Agency enquiry.","Two lines appear in Kal Route’s timetable. Active operations and vehicle telemetry remain unconfirmed.","Confirm which lines actually run, obtain a current roster and request timestamped service suspensions or departures from operations before enabling any live claim.","wbtc1873@gmail.com","tram",{"WBTC operations":"https://www.calcuttatramways.com/wp-content/uploads/2026/10/rti_disclosure_detailed_report_final_new.pdf#page=6","Timetable":"https://github.com/arkodeepg/calcutta-transport"}],
+["Shared auto routes","Auto","Official","Enquire","Corridor service or stand waits","Route associations and local transport offices.","The timetable has 156 shared-auto routes. No reusable vehicle or wait-time interface was identified for these fixed corridors. Ride-hail availability is a different product.","Ask the transport department for an introduction to participating stands and route associations. Test consent-based aggregate waits on one corridor before considering a live label.","West Bengal Transport Department","auto",{"Transport department":"https://wb.gov.in/departments-details.aspx?id=D190305174659142&page=Transport","Timetable notes":"https://github.com/arkodeepg/calcutta-transport"}],
+["Qrail","Rail","Paid API","Enquire","Running status and station boards","Pro ₹1,999/year, up to 10,000 calls/day. Business ₹4,999/year, 50,000/day.","The developer page lists status and station capabilities on paid plans. The free tier covers other functions. Local EMU coverage, update age and redistribution rights remain open.","Get a one-run sample and rights in writing before buying. The URL pattern contains an API key. Keep it on a backend and redact request paths in logs.","api@qrail.in","rail",{"Developer plans":"https://www.qrail.in/developers"}],
+["RailKit","Rail","Paid API","Enquire","Running timeline and last reported halt","Advertised ₹59/month for 5,000 requests. Check current offer and license.","A Howrah example exists. The last reported position is estimated. The terms place restrictions on passing data through another service, even on paid plans.","Get written permission for this app’s specific display and server architecture. Test timestamp semantics and local EMUs. Never show estimated coordinates as GPS.","admin@railkit.in","rail",{"Guide":"https://railkit.in/guides/live-train-tracking-api","Plans":"https://railkit.in/pricing","Restrictions":"https://railkit.in/terms"}],
+["PNRNow","Rail","Paid API","Enquire","Running status","Account and key required. Confirm pricing.","The stated running-status cache is around 90 seconds, leaving very little margin against Kal Route’s 90-second age limit.","Ask for upstream observation timestamps and a fresh suburban sample. Reject a newly fetched response containing an old update.","Developer portal","rail",{"Developer portal":"https://pnrnow.in/developers"}],
+["RapidAPI rail listings","Rail","Paid API","Review","Third-party train status","Seller-specific subscription.","Listings advertise running status. A marketplace name does not establish railway authorization, provenance or Kolkata coverage.","Require the actual data owner, upstream permissions, service terms, error rates and train-specific samples before any purchase.","Provider marketplace","rail",{"IRCTC API listing":"https://rapidapi.com/prayansil11/api/irctc-api2","Running status plans":"https://rapidapi.com/shivesh96/api/train-running-status-indian-railways/pricing"}],
+["Cityflo","Bus","Operator","Enquire","Reserved shuttle GPS and arrivals","Operator partnership.","Cityflo lists Kolkata routes and describes GPS tracking for riders. Reserved commuter services need their own stops, timetable, fare and eligibility information.","Request Kolkata-only vehicle or stop updates plus seat and booking requirements. Do not present a reserved shuttle as a regular public bus.","corporate@cityflo.com","shuttle",{"Routes":"https://www.cityflo.com/routes/kolkata/","Tracking":"https://www.cityflo.com/faqs/","Corporate":"https://www.cityflo.com/corporate/"}],
+["ShuttleSpeed","Bus","Operator","Enquire","Private shuttle tracking","Operator partnership.","The operator advertises tracking on Kolkata corridors. No public developer contract verified.","Request operating days, booking rules, permitted stop ETAs and a live demonstration before considering inclusion.","Corporate enquiry","shuttle",{"Service":"https://www.shuttlespeed.com/","Corridors":"https://www.shuttlespeed.com/routes","Contact":"https://www.shuttlespeed.com/contact"}],
+["BusBusGo","Bus","Community","Enquire","Crowdsourced sightings","Request permission for aggregates.","Riders opt into sharing. Observations are intermittent. The project says it does not distribute its raw datasets publicly.","Request time-limited, aggregated reports with consent and confidence rules. Keep rider reports separate from verified vehicle updates. Do not collect individual phone tracks.","corvas.official@gmail.com","community",{"Method":"https://www.busbusgo.in/about","Data rights":"https://www.busbusgo.in/data","Contact":"https://www.busbusgo.in/terms"}],
+["BusBondhu","Bus","Operator","Review","Claimed live tracking and ETA","Developer enquiry.","The app listing advertises Kolkata and West Bengal. Source, reporting interval and operator relationships remain unverified.","Ask how observations are collected, which Kolkata routes carry actual reports, and whether the developer can license derived stop estimates.","dsofthelp@outlook.com","bus",{"Developer listing":"https://play.google.com/store/apps/details?hl=en_US&id=in.co.dipankar.busbondhu"}],
+["YourBus & redBus","Bus","Operator","Review","Operator GPS and coach ETAs","Operator or fleet agreement.","YourBus supplies fleet tracking. Eligible redBus tickets can have a tracking link. Intercity journeys and account-linked services fall outside the current daily bus network.","Ask for a named operator and corridor, an authorized service-level API and opt-in coverage. Never import private booking links or a passenger record.","ybsupport@redbus.in","shuttle",{"Fleet service":"https://www.yourbus.in/","GPS integration":"https://www.yourbus.in/faq.html","Contact":"https://www.yourbus.in/contact.html","Kolkata coaches":"https://www.redbus.in/buses/kolkata-bus-tickets"}],
+["Regional coach operators","Bus","Operator","Review","Trip-specific passenger tracking","Separate agreement with each operator.","Shyamoli, Aitiana and Basanti offer passenger services or tracking tools. These are intercity leads. A reusable Kolkata urban feed is unverified.","Consider only for a future regional network. Ask for scheduled runs into Kolkata, a licensed fleet feed, pickup rules and booking conditions.","Operator enquiry pages","shuttle",{"Shyamoli":"https://www.shyamolibus.com/","Aitiana":"https://www.aitianatravels.com/","Basanti":"https://www.basantiparibahan.com/track-my-bus"}],
+["Chalo","Bus","Operator","Review","Transit tracking platform","City coverage enquiry.","Chalo lists Siliguri in West Bengal. I found no current listed Kolkata tracking service or licensed city feed.","Ask for a current Kolkata operator list and rights to stop arrivals before considering a trial.","contact@chalo.com","bus",{"Supported cities":"https://chalo.com/cities"}],
+["VesselFinder","Ferry","Paid API","Enquire","Fleet positions via AIS","Quote by fleet and refresh rate.","Fleet Positions can supply vessel coordinates and movement. Local receiver coverage and the passenger ferry roster are unconfirmed.","Request two approved Hooghly identifiers, source timestamps and an inner-river reception test. Discard terminal ETAs unrelated to assigned passenger sailings.","Fleet API enquiry","ferry",{"Fleet API":"https://www.vesselfinder.com/fleet-positions-api"}],
+["Kpler • MarineTraffic","Ferry","Paid API","Enquire","AIS vessel observations","Commercial data agreement.","AIS is a potential second source for tracking vessels. Confirm Kolkata reception and the rights to display individual passenger vessels.","Request terrestrial AIS samples on named ferry crossings and confirm age, display license and gaps against the operator’s dispatch records.","Developer portal","ferry",{"AIS API":"https://developers.kpler.com/spec/ais","Provider":"https://www.kpler.com/"}],
+["HERE Public Transit","Bus Metro Rail","Paid API","Enquire","Stop departures and routing","Developer key and local coverage enquiry.","The product distinguishes real-time, scheduled and estimated coverage. Kolkata-specific real-time operators were not verified.","Ask for the real-time coverage tier by operator and sample Esplanade, Howrah and New Town departures. Require a provider observation age and stable run identity.","India sales","multi",{"Coverage":"https://docs.here.com/transit/docs/coverage","Departures":"https://docs.here.com/transit/reference/public-transit-api-v8-getdepartures","India contact":"https://www.here.com/mapping-solutions-india"}],
+["Moovit","Bus Metro Rail","Paid API","Enquire","Transit APIs and arrivals","Trial and quote through sales.","The enterprise product offers transit APIs. No validated list of Kolkata real-time operators or local API price was found.","Request an operator matrix, test responses with scheduled and live flags, and display rights for a third-party planner.","Moovit contact form","multi",{"Transit APIs":"https://moovit.com/maas-solutions/transit-apis/","Contact":"https://moovit.com/contact-us/"}],
+["Mappls","Bus Metro Rail","Paid API","Enquire","Transit itineraries","Sales enquiry.","The product describes transit routing. The source of current local delays or actual vehicle positions still needs confirmation.","Request Kolkata examples with the original observation timestamp, scheduled baseline, stop IDs and support for display outside the provider’s own map.","contact@mappls.com","multi",{"Product":"https://about.mappls.com/api/routes-and-navigation/","Contact":"https://about.mappls.com/contact/"}],
+["BusMaps","Bus Rail","Paid API","Review","Location-specific transit data","Custom request.","Its Kolkata listing includes train schedules. A real-time capability elsewhere does not verify local buses or local-train telemetry.","Request the operator list, origin of the data and updated samples for the chosen Kolkata corridors.","Data request form","multi",{"Kolkata coverage":"https://busmaps.com/en/india/city/Kolkata-1275004","Request data":"https://busmaps.com/en/developers/request"}],
+["Transit & Swiftly","Bus Metro Rail","Paid API","Review","Agency APIs","Agency agreement or limited developer access.","No Kolkata operator confirmed on the reviewed public material. Agency relationships and distribution conditions matter.","Ask an agency partner to identify a supported network first. Do not plan a pilot on generic API availability.","Partner channels","multi",{"Transit regions":"https://transitapp.com/en/region","Transit API":"https://transitapp.com/partners/apis","Swiftly license":"https://www.goswift.ly/api-license-agreement"}],
+["Google Maps & Where is My Train","Rail Metro Bus","Operator","Reference","Passenger tracking and journey planning","Consumer service and separate Routes API.","Google announced Kolkata local trains in Where is My Train. Routes transit times do not include the measurement provenance required here. Check map-use terms separately.","Keep the existing external directions link. Do not extract passenger app data or use route estimates as proof of a measured delay.","Reference only","",{"Kolkata announcement":"https://blog.google/intl/en-in/products/explore-communicate/ai-continues-to-supercharge-google-maps-for-india/","Transit fields":"https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRoutes#TransitStopDetails","Service terms":"https://cloud.google.com/maps-platform/terms/maps-service-terms"}],
+["ONDC & Tummoc","Bus Metro","Operator","Reference","Booking and planning","Network partnerships or customer apps.","ONDC lists Yatri Sathi for public transport. Tummoc lists Kolkata, while its explicit live bus claim concerns Delhi. Neither verifies a Kolkata observation feed.","Treat ticket availability and vehicle tracking as separate capabilities. Require a Kolkata seller’s run-level tracking authorization.","Reference only","",{"ONDC":"https://www.ondc.org/pages/public-transport.html","Tummoc":"https://play.google.com/store/apps/details?id=org.transhelp.bykerr"}],
+["TomTom Traffic","Bus Auto","Paid API","Reference","Road congestion","Separate road traffic product.","Kolkata road traffic can help contextualize congestion but cannot establish a particular transit service’s progress.","Never derive vehicle locations, cancellations or measured delays from road speeds alone.","Reference only","",{"Kolkata traffic":"https://www.tomtom.com/traffic-index/city/kolkata/"}],
+["Reclaim • India GTFS","Bus Metro Rail Ferry","Catalogue","Reference","Open API and city schedules","Public metadata. Verify rights for each source.","Both Kolkata and WBTC report live buses, arrivals and alerts as false. The West Bengal directory includes multiple timetables. Other Indian cities do have real-time entries.","Recheck the flags periodically. A change triggers a new license, identity and freshness review. IDs differ from Kal Route’s source.","Checked by script","",{"Systems API":"https://api.reclaim.city/transit/v1/systems","Documentation":"https://api.reclaim.city/docs/","West Bengal":"https://github.com/reclaimchennai/India_GTFS/tree/main/west-bengal"}],
+["Mobility Database","Bus Metro Rail Ferry Tram Auto","Catalogue","Reference","International feed index","Public catalogue.","8,206 records checked. The only India-tagged GTFS Realtime entry is Delhi Buses. A national railway schedule covers the region geographically. Some global records lack useful location metadata.","Search geographically and by name. A bounding box alone does not prove service in Kolkata.","Checked by script","",{"Catalogue":"https://github.com/MobilityData/mobility-database-catalogs","CSV download":"https://files.mobilitydatabase.org/feeds_v2.csv","Rail schedule":"https://mobilitydatabase.org/feeds/gtfs/mdb-2867"}],
+["Transitland & Transitous","Bus Metro Rail Ferry Tram Auto","Catalogue","Reference","Global feed directories","Public catalogues.","The Transitland Atlas snapshot returned no Kolkata-specific real-time text match. Transitous lists a FlixBus real-time reference for India, with no verified local service mapping here.","Check new entries for named routes and usable licensing. Country-level metadata alone is inconclusive.","Atlas checked by script","",{"Atlas":"https://github.com/transitland/transitland-atlas","Transitous India":"https://github.com/public-transport/transitous/blob/main/feeds/in.json"}],
+["IUDX • New Town","Bus","Catalogue","Reference","Passenger display metadata","Public metadata. Secure resource.","The catalogue returned 11 Kolkata records and none for WBTC. The relevant passenger information record describes display locations. Its access class is secure. Display coordinates do not move with buses.","Ask the resource owner for the underlying ETA service separately. Do not query restricted records as if they were public feeds.","Checked by script","",{"Kolkata results":"https://cos.iudx.org.in/iudx/cat/v1/search?q=%22Kolkata%22&limit=100","PIS metadata":"https://cos.iudx.org.in/iudx/cat/v1/item?id=21e1ef27-3af8-4303-9a00-e9236aa63909","Catalogue guide":"https://docs.iudx.org.in/docs/consumer/consumer_data_discovery/"}],
+["Calcutta Transport","Bus Metro Rail Ferry Tram Auto","Catalogue","Reference","Current planning baseline","ODbL 1.0. Retain source credits.","The current schedule includes 1,637 numbered rail trips. All other trip records in this version are non-exact frequency templates. The upstream station file contains rail codes.","Keep using this source for routing and service-day identity. Never treat a calculated vehicle position or retrieval timestamp as a report.","In use for schedules","",{"Timetable":"https://github.com/arkodeepg/calcutta-transport","Station codes":"https://github.com/arkodeepg/calcutta-transport/blob/main/data/rail/stops.csv","Credits":"https://github.com/arkodeepg/calcutta-transport/blob/main/CREDITS.md"}],
+["Pathadisha & state VLTD","Bus","Official","Reference","Historical tracker and regulated GPS","Restricted stakeholder access.","The historic passenger service and AIS-140 safety systems show that tracking infrastructure exists. The state’s equipment and backend policies do not provide a public transit license.","Seek a separate passenger information product through WBTC. Exclude raw control-centre feeds, vehicle registration and driver identifiers.","Route through WBTC","",{"Transport plan":"https://transport.wb.gov.in/wp-content/uploads/2017/10/U17-Transport-Plan-Book1-1.pdf","Access policy §5.3":"https://transport.wb.gov.in/wp-content/uploads/2023/02/VLTD-2-1.pdf#page=11","OEM notice":"https://transport.wb.gov.in/wp-content/uploads/2022/12/437-VLTD-T-DTE-2022-1.pdf"}],
+["IRCTC TIES","Rail","Official","Reference","Train enquiry policy","Formal integration scheme.","The reviewed enquiry scope covers schedules, availability, fares, stations and PNR. I could not establish any entitlement to real-time running status under this policy.","Ask CRIS separately about NTES data. Do not buy a ticketing integration on the assumption it includes tracking.","Reference only","",{"IRCTC policy §2":"https://contents.irctc.co.in/en/TIES_Policy.pdf#page=2"}],
+["IndianRailAPI","Rail","Public API","Reference","Student running-status API","Academic and educational projects only.","The FAQ expressly excludes production travel applications and commercial use.","Exclude from procurement for Kal Route.","Ineligible for production","",{"Scope and restrictions":"https://www.indianrailapi.com/faq"}],
+["Government open data & OpenCity","Bus Metro Rail Ferry Tram Auto","Catalogue","Reference","Public data discovery","Open metadata and individual dataset terms.","Searches surfaced government transport resources, mobility reports and city datasets. No documented fresh Kolkata vehicle or delay endpoint was established in these portals.","Revisit the transport sector and Kolkata catalogues when an operator publishes new data.","Manual review","",{"Government transport":"https://data.gov.in/sector/transport","OpenCity Kolkata":"https://www.data.opencity.in/dataset/?groups=kolkata&sort=title_string+asc","Smart cities case study":"https://niua.in/intranet/sites/default/files/2805.pdf#page=110"}]
+]
+</script>
+<script type="application/json" id="stationData">
+[
+["Abada", "ABB", "rail_abada"],
+["Adisaptagram", "ADST", "rail_adisaptagram"],
+["Agarpara", "AGP", "rail_agarpara"],
+["Akaipur", "AKIP", "rail_akaipur"],
+["Akra", "AKRA", "rail_akra"],
+["Ambika Kalna", "ABKA", "rail_ambika_kalna"],
+["Amta", "AMTA", "rail_amta"],
+["Amta", "AMZ", "rail_amta_amz"],
+["Andul", "ADL", "rail_andul"],
+["Arambag", "AMBG", "rail_arambag"],
+["Aranghata", "AG", "rail_aranghata"],
+["Ashoknagar Road", "ASKR", "rail_ashoknagar_road"],
+["BBD Bagh", "BBDB", "rail_bbd_bagh"],
+["Badkulla", "BDZ", "rail_badkulla"],
+["Bagbazar", "BBR", "rail_bagbazar"],
+["Baghajatin", "BGJT", "rail_baghajatin"],
+["Baghnapara", "BGRA", "rail_baghnapara"],
+["Bagila", "BGF", "rail_bagila"],
+["Bagnan", "BZN", "rail_bagnan"],
+["Bagula", "BGL", "rail_bagula"],
+["Bahadurpur", "BPD", "rail_bahadurpur"],
+["Baharu", "BARU", "rail_baharu"],
+["Bahir Khanda", "BAHW", "rail_bahir_khanda"],
+["Bahira Kalibari", "BHKA", "rail_bahira_kalibari"],
+["Bahirgachhi", "BHGH", "rail_bahirgachhi"],
+["Bahirpuya Halt", "BHPA", "rail_bahirpuya_halt"],
+["Baidyabati", "BBAE", "rail_baidyabati"],
+["Bainchi", "BOI", "rail_bainchi"],
+["Bainchigram", "BCGM", "rail_bainchigram"],
+["Balagarh", "BGAE", "rail_balagarh"],
+["Balarambati", "BLAE", "rail_balarambati"],
+["Bally", "BLY", "rail_bally"],
+["Bally Chord", "BLYC", "rail_bally_chord"],
+["Bally Ghat", "BLYG", "rail_bally_ghat"],
+["Bally Halt", "BLYH", "rail_bally_halt"],
+["Ballygunge Junction", "BLN", "rail_ballygunge"],
+["Bamangachi", "BMG", "rail_bamangachi"],
+["Bandar", "BAAR", "rail_bandar"],
+["Bandel Junction", "BDC", "rail_bandel"],
+["Bangaon Junction", "BNJ", "rail_bangaon"],
+["Banka Nayabaz", "BKNM", "rail_banka_nayabaz"],
+["Bankim Nagar", "BNKA", "rail_bankim_nagar"],
+["Banpas", "BPS", "rail_banpas"],
+["Banpur", "BPN", "rail_banpur"],
+["Bansh Baria", "BSAE", "rail_bansh_baria"],
+["Baranagar Road", "BARN", "rail_baranagar_road"],
+["Barasat Junction", "BT", "rail_barasat"],
+["Barda", "BRDB", "rail_barda"],
+["Barddhaman Junction", "BWN", "rail_barddhaman"],
+["Bargachia", "BAC", "rail_bargachia"],
+["Barra Bazar", "BZB", "rail_barra_bazar"],
+["Barrackpore", "BP", "rail_barrackpore"],
+["Baruipara", "BRPA", "rail_baruipara"],
+["Baruipur Junction", "BRP", "rail_baruipur"],
+["Basirhat", "BSHT", "rail_basirhat"],
+["Basuldanga", "BSD", "rail_basuldanga"],
+["Basulya Sutahata", "BYSA", "rail_basulya_sutahata"],
+["Bathna Krittibas", "BTKB", "rail_bathna_krittibas"],
+["Bauria", "BVA", "rail_bauria"],
+["Begampur", "BPAE", "rail_begampur"],
+["Behula", "BHLA", "rail_behula"],
+["Belanagar", "BZL", "rail_belanagar"],
+["Belgharia", "BLH", "rail_belgharia"],
+["Beliaghata Road", "BGRD", "rail_beliaghata_road"],
+["Belmuri", "BMAE", "rail_belmuri"],
+["Belur", "BEQ", "rail_belur"],
+["Belur Math", "BRMH", "rail_belur_math"],
+["Betberia Ghola", "BTPG", "rail_betberia_ghola"],
+["Bhadreshwar", "BHR", "rail_bhadreshwar"],
+["Bhandartikuri", "BFZ", "rail_bhandartikuri"],
+["Bhasila", "BSLA", "rail_bhasila"],
+["Bhayna", "BHNA", "rail_bhayna"],
+["Bhogpur", "BOP", "rail_bhogpur"],
+["Bhyabla Halt", "BBLA", "rail_bhyabla_halt"],
+["Bibhuti Bhushan Halt", "BNAA", "rail_bibhuti_bhushan_halt"],
+["Bidhannagar Road", "BNXR", "rail_bidhannagar_road"],
+["Bidyadharpur", "BDYP", "rail_bidyadharpur"],
+["Bira", "BIRA", "rail_bira"],
+["Birati", "BBT", "rail_birati"],
+["Birnagar", "BIJ", "rail_birnagar"],
+["Birshibpur", "BSBP", "rail_birshibpur"],
+["Bisharpara Kodalia", "BRPK", "rail_bisharpara_kodalia"],
+["Bishnupriya", "VSPR", "rail_bishnupriya"],
+["Brace Bridge", "BRJ", "rail_brace_bridge"],
+["Canning", "CG", "rail_canning"],
+["Chakdaha", "CDH", "rail_chakdaha"],
+["Champahati", "CHT", "rail_champahati"],
+["Champapukur", "CQR", "rail_champapukur"],
+["Chanchai", "CHC", "rail_chanchai"],
+["Chandannagar", "CGR", "rail_chandannagar"],
+["Chandanpur", "CDAE", "rail_chandanpur"],
+["Chandpara", "CDP", "rail_chandpara"],
+["Chengail", "CGA", "rail_chengail"],
+["Cheragram", "CRAE", "rail_cheragram"],
+["Chuchura", "CNS", "rail_chuchura"],
+["Coopers Halt", "CPHT", "rail_coopers_halt"],
+["Dakshin Barasat", "DBT", "rail_dakshin_barasat"],
+["Dakshin Durgapur", "DKDP", "rail_dakshin_durgapur"],
+["Dakshinbar", "DKB", "rail_dakshinbar"],
+["Dakshineshwar", "DAKE", "rail_dakshineshwar"],
+["Dankuni", "DKAE", "rail_dankuni"],
+["Dansi", "DNI", "rail_dansi"],
+["Dashnagar", "DSNR", "rail_dashnagar"],
+["Dattapukur", "DTK", "rail_dattapukur"],
+["Debipur", "DBP", "rail_debipur"],
+["Deshapran", "DSPN", "rail_deshapran"],
+["Deula", "D", "rail_deula"],
+["Deulti", "DTE", "rail_deulti"],
+["Dhakuria", "DHK", "rail_dhakuria"],
+["Dhamua", "DMU", "rail_dhamua"],
+["Dhaniakhali Halt", "DNHL", "rail_dhaniakhali_halt"],
+["Dhapdhapi", "DPDP", "rail_dhapdhapi"],
+["Dhatrigram", "DTAE", "rail_dhatrigram"],
+["Dhubulia", "DHU", "rail_dhubulia"],
+["Diamond Harbour", "DH", "rail_diamond_harbour"],
+["Diara", "DEA", "rail_diara"],
+["Dignagar", "DTG", "rail_dignagar"],
+["Domjur", "DJR", "rail_domjur"],
+["Domjur Road", "DMJR", "rail_domjur_road"],
+["Dum Dum Cantonment", "DDC", "rail_dum_dum_cantonment"],
+["Dum Dum Junction", "DDJ", "rail_dum_dum"],
+["Dumurdaha", "DMLE", "rail_dumurdaha"],
+["Durga Chak", "DZK", "rail_durga_chak"],
+["Durga Chak Town", "DZKT", "rail_durga_chak_town"],
+["Durganagar", "DGNR", "rail_durganagar"],
+["Eden Gardens", "EDG", "rail_eden_gardens"],
+["Fuleswar", "FLR", "rail_fuleswar"],
+["Gangnapur", "GGP", "rail_gangnapur"],
+["Gangpur", "GRP", "rail_gangpur"],
+["Garia", "GIA", "rail_garia"],
+["Garifa", "GFAE", "rail_garifa"],
+["Gede", "GEDE", "rail_gede"],
+["Ghora Ras Ghona", "GGV", "rail_ghora_ras_ghona"],
+["Ghoraghata", "GGTA", "rail_ghoraghata"],
+["Ghutiari Sharif", "GOF", "rail_ghutiari_sharif"],
+["Gobardanga Railway Station", "GBG", "rail_gobardanga_railway_station"],
+["Gobra", "GBRA", "rail_gobra"],
+["Gocharan", "GCN", "rail_gocharan"],
+["Goghat", "GOGT", "rail_goghat"],
+["Gopalnagar", "GN", "rail_gopalnagar"],
+["Gourdaha Halt", "GQD", "rail_gourdaha_halt"],
+["Guma", "GUMA", "rail_guma"],
+["Guptipara", "GPAE", "rail_guptipara"],
+["Gurap", "GRAE", "rail_gurap"],
+["Gurudas Nagar", "GURN", "rail_gurudas_nagar"],
+["Guskara", "GKH", "rail_guskara"],
+["Habibpur", "HBE", "rail_habibpur"],
+["Habra", "HB", "rail_habra"],
+["Hajigarh", "HIH", "rail_hajigarh"],
+["Haldia", "HLZ", "rail_haldia"],
+["Halisahar", "HLR", "rail_halisahar"],
+["Haripal", "HPL", "rail_haripal"],
+["Harish Nagar Halt", "HRSR", "rail_harish_nagar_halt"],
+["Harishdapur", "HDC", "rail_harishdapur"],
+["Harua Road", "HRO", "rail_harua_road"],
+["Hasnabad", "HNB", "rail_hasnabad"],
+["Hazi Md Mohsin Halt", "IPRA", "rail_hazi_md_mohsin_halt"],
+["Henria", "HEN", "rail_henria"],
+["Hind Motor", "HMZ", "rail_hind_motor"],
+["Hogla", "HGA", "rail_hogla"],
+["Hooghly", "HGY", "rail_hooghly"],
+["Hooghly Ghat", "HYG", "rail_hooghly_ghat"],
+["Hotar", "HT", "rail_hotar"],
+["Howrah Junction", "HWH", "rail_howrah"],
+["Hridaypur", "HHR", "rail_hridaypur"],
+["Ichhapur", "IP", "rail_ichhapur"],
+["Ishan Chandi Halt", "INCI", "rail_ishan_chandi_halt"],
+["Jadavpur", "JDP", "rail_jadavpur"],
+["Jagaddal", "JGDL", "rail_jagaddal"],
+["Jalal Khali", "JKL", "rail_jalal_khali"],
+["Jalasi", "JLI", "rail_jalasi"],
+["Janai Road", "JOX", "rail_janai_road"],
+["Jaugram", "JRAE", "rail_jaugram"],
+["Jaynagar Majilpur", "JNM", "rail_jaynagar_majilpur"],
+["Jhaluarbar", "JLBR", "rail_jhaluarbar"],
+["Jhapandanga", "JPQ", "rail_jhapandanga"],
+["Jhapater Dhal", "JTL", "rail_jhapater_dhal"],
+["Jirat", "JIT", "rail_jirat"],
+["Kaikala", "KKAE", "rail_kaikala"],
+["Kakdwip", "KWDP", "rail_kakdwip"],
+["Kalikapur", "KLKR", "rail_kalikapur"],
+["Kalinagar", "KLNT", "rail_kalinagar"],
+["Kalinarayanpur Junction", "KLNP", "rail_kalinarayanpur"],
+["Kalyani Ghoshpara", "KLYG", "rail_kalyani_ghoshpara"],
+["Kalyani Main", "KYI", "rail_kalyani_main"],
+["Kalyani Shilpanchal", "KLYS", "rail_kalyani_shilpanchal"],
+["Kalyani Simanta", "KLYM", "rail_kalyani_simanta"],
+["Kalyanpur", "KYP", "rail_kalyanpur"],
+["Kamarkundu", "KQLS", "rail_kamarkundu"],
+["Kamarkundu", "KQU", "rail_kamarkundu_kqu"],
+["Kanchrapara", "KPA", "rail_kanchrapara"],
+["Kankinara", "KNR", "rail_kankinara"],
+["Kankra Mirzanagar", "KMZA", "rail_kankra_mirzanagar"],
+["Kankurgachhi Road Jn", "KGK", "rail_kankurgachhi_road"],
+["Kanthi", "KATI", "rail_kanthi"],
+["Karanjali", "KNJI", "rail_karanjali"],
+["Karea Kadambagachhi", "KBGH", "rail_karea_kadambagachhi"],
+["Kashinagar", "KHGR", "rail_kashinagar"],
+["Kazipara", "KZPR", "rail_kazipara"],
+["Keshabpur", "KSBP", "rail_keshabpur"],
+["Khamargachhi", "KMAE", "rail_khamargachhi"],
+["Khana Junction", "KAN", "rail_khana"],
+["Khanyan", "KHN", "rail_khanyan"],
+["Khardaha", "KDH", "rail_khardaha"],
+["Khidirpur", "KIRP", "rail_khidirpur"],
+["Kolaghat", "KIG", "rail_kolaghat"],
+["Kolaghat", "QGT", "rail_kolaghat_qgt"],
+["Kolkata", "KOAA", "rail_kolkata"],
+["Komagata Maru Budge Budge", "KBGB", "rail_komagata_maru_budge_budge"],
+["Kona", "KONA", "rail_kona"],
+["Konnagar", "KOG", "rail_konnagar"],
+["Krishna Mohan", "KRXM", "rail_krishna_mohan"],
+["Krishnanagar City Junction", "KNJ", "rail_krishnanagar_city"],
+["Kulgachia", "KGY", "rail_kulgachia"],
+["Kulpi", "KLW", "rail_kulpi"],
+["Kuntighat", "KJU", "rail_kuntighat"],
+["Laban Satyagrah Smarak", "LSGS", "rail_laban_satyagrah_smarak"],
+["Lake Gardens", "LKF", "rail_lake_gardens"],
+["Lakshmikantapur", "LKPR", "rail_lakshmikantapur"],
+["Lebutala", "LBTL", "rail_lebutala"],
+["Liluah", "LLH", "rail_liluah"],
+["Loknath", "LOK", "rail_loknath"],
+["Machhlandapur", "MSL", "rail_machhlandapur"],
+["Madanpur", "MPJ", "rail_madanpur"],
+["Madhabnagar", "MDGB", "rail_madhabnagar"],
+["Madhabpur", "MDBP", "rail_madhabpur"],
+["Madhu Sudanpur", "MDSE", "rail_madhu_sudanpur"],
+["Madhyamgram", "MMG", "rail_madhyamgram"],
+["Madhyampur", "MPN", "rail_madhyampur"],
+["Magra", "MUG", "rail_magra"],
+["Magra Hat", "MGT", "rail_magra_hat"],
+["Mahendralalnagar", "MHLN", "rail_mahendralalnagar"],
+["Mahisadal", "MSDL", "rail_mahisadal"],
+["Majhdia", "MIJ", "rail_majhdia"],
+["Majhergram", "MAJ", "rail_majhergram"],
+["Majherhat", "MJT", "rail_majherhat"],
+["Maju", "MJH", "rail_maju"],
+["Makardaha", "MDC", "rail_makardaha"],
+["Malatipur", "MPE", "rail_malatipur"],
+["Maliya Halt", "MLYA", "rail_maliya_halt"],
+["Mallikpur", "MAK", "rail_mallikpur"],
+["Mankundu", "MUU", "rail_mankundu"],
+["Masagram Junction", "MSAE", "rail_masagram"],
+["Matania Anantapur", "MTAP", "rail_matania_anantapur"],
+["Mathurapur Road", "MPRD", "rail_mathurapur_road"],
+["Matla Halt", "MATL", "rail_matla_halt"],
+["Mayapur", "MAYP", "rail_mayapur"],
+["Mayurhat", "MYHT", "rail_mayurhat"],
+["Mecheda", "MCA", "rail_mecheda"],
+["Memari", "MYM", "rail_memari"],
+["Mertala Phaleya", "MTFA", "rail_mertala_phaleya"],
+["Mirzapur Bankipur", "MBE", "rail_mirzapur_bankipur"],
+["Mourigram", "MRGM", "rail_mourigram"],
+["Munsirhat", "MNH", "rail_munsirhat"],
+["Naba Raynagar", "NBRN", "rail_naba_raynagar"],
+["Nabadwip Dham", "NDAE", "rail_nabadwip_dham"],
+["Nabagram", "NBAE", "rail_nabagram"],
+["Nachinda", "NCN", "rail_nachinda"],
+["Naihati Junction", "NH", "rail_naihati"],
+["Nalikul", "NKL", "rail_nalikul"],
+["Nalpur", "NALR", "rail_nalpur"],
+["Namkhana", "NMKA", "rail_namkhana"],
+["Nandai Gram", "NDIM", "rail_nandai_gram"],
+["Nandaigajan", "NDGJ", "rail_nandaigajan"],
+["Nandakumar", "NDKR", "rail_nandakumar"],
+["Nangi", "NAI", "rail_nangi"],
+["Narayan Pakuria Murail", "NPMR", "rail_narayan_pakuria_murail"],
+["Narendrapur", "NRPR", "rail_narendrapur"],
+["Nasibpur", "NSF", "rail_nasibpur"],
+["Netra", "NTA", "rail_netra"],
+["New Alipore", "NACC", "rail_new_alipore"],
+["New Barrackpore", "NBE", "rail_new_barrackpore"],
+["New Garia", "NGRI", "rail_new_garia"],
+["Nimdanri", "NMDR", "rail_nimdanri"],
+["Nimo", "NMF", "rail_nimo"],
+["Nischintapur Market", "NCPM", "rail_nischintapur_market"],
+["Nishchintapur", "NCP", "rail_nishchintapur"],
+["Noadar Dhal", "NRX", "rail_noadar_dhal"],
+["Padmapukur", "PDPK", "rail_padmapukur"],
+["Palla Road Station", "PRAE", "rail_palla_road_station"],
+["Palpara", "PXR", "rail_palpara"],
+["Palsit", "PLAE", "rail_palsit"],
+["Palta", "PTF", "rail_palta"],
+["Pancheberia", "PNCB", "rail_pancheberia"],
+["Panskura East", "PKEO", "rail_panskura_east"],
+["Panskura Junction", "PKU", "rail_panskura"],
+["Pantihal", "PTHL", "rail_pantihal"],
+["Park Circus", "PQS", "rail_park_circus"],
+["Patipukur", "PTKR", "rail_patipukur"],
+["Payradanga Rail Station", "PDX", "rail_payradanga_rail_station"],
+["Phulia", "FLU", "rail_phulia"],
+["Piali", "PLF", "rail_piali"],
+["Porabazar", "PBZ", "rail_porabazar"],
+["Prinsep Ghat", "PPGT", "rail_prinsep_ghat"],
+["Pundooah", "PDA", "rail_pundooah"],
+["Purbasthali", "PSAE", "rail_purbasthali"],
+["Raghunathbari", "RGX", "rail_raghunathbari"],
+["Rajagoda", "RGA", "rail_rajagoda"],
+["Rajchandrapur", "RCD", "rail_rajchandrapur"],
+["Ramrajatala", "RMJ", "rail_ramrajatala"],
+["Ranaghat Junction", "RHA", "rail_ranaghat"],
+["Rasulpur", "RSLR", "rail_rasulpur"],
+["Remount Road", "RMTR", "rail_remount_road"],
+["Rishra", "RIS", "rail_rishra"],
+["Saheed Matangini", "SMTG", "rail_saheed_matangini"],
+["Saktigarh", "SKG", "rail_saktigarh"],
+["Samudra Garh", "SMAE", "rail_samudra_garh"],
+["Sangrampur", "SNU", "rail_sangrampur"],
+["Sanhati Halt", "SNHT", "rail_sanhati_halt"],
+["Sankrail", "SEL", "rail_sankrail"],
+["Santoshpur", "SSP", "rail_santoshpur"],
+["Santragachi Junction", "SRC", "rail_santragachi"],
+["Satberia Halt", "STBB", "rail_satberia_halt"],
+["Satish Samanta", "SSPH", "rail_satish_samanta"],
+["Sealdah", "SDAH", "rail_sealdah"],
+["Seoraphuli Jn", "SHE", "rail_seoraphuli"],
+["Serampore", "SRP", "rail_serampore"],
+["Shalimar", "SHM", "rail_shalimar"],
+["Shantinagar Halt", "SNTR", "rail_shantinagar_halt"],
+["Shantipur Junction", "STB", "rail_shantipur"],
+["Shasan Road", "SSRD", "rail_shasan_road"],
+["Shyamnagar", "SNR", "rail_shyamnagar"],
+["Sibaichandi", "SHBC", "rail_sibaichandi"],
+["Simlagarh", "SLG", "rail_simlagarh"],
+["Simurali", "SMX", "rail_simurali"],
+["Singur", "SIU", "rail_singur"],
+["Sir Gurudas Banerjee Halt", "SGBA", "rail_sir_gurudas_banerjee_halt"],
+["Sodpur", "SEP", "rail_sodpur"],
+["Somra Bazar", "SOAE", "rail_somra_bazar"],
+["Sonarpur Junction", "SPR", "rail_sonarpur"],
+["Sondalia", "SXC", "rail_sondalia"],
+["Sovabazar Ahiritola", "SOLA", "rail_sovabazar_ahiritola"],
+["Subhas Gram", "SBGR", "rail_subhas_gram"],
+["Surjyapur", "SJPR", "rail_surjyapur"],
+["Taherpur", "THP", "rail_taherpur"],
+["Taki Road", "TKF", "rail_taki_road"],
+["Takipur Halt", "TKPH", "rail_takipur_halt"],
+["Tala", "TALA", "rail_tala"],
+["Talandu", "TLO", "rail_talandu"],
+["Taldi", "TLX", "rail_taldi"],
+["Talit", "TIT", "rail_talit"],
+["Talpur Halt", "TLPH", "rail_talpur_halt"],
+["Tamluk", "TMZ", "rail_tamluk"],
+["Tarak Nagar", "TNX", "rail_tarak_nagar"],
+["Tarakeswar", "TAK", "rail_tarakeswar"],
+["Thakurnagar", "TKNR", "rail_thakurnagar"],
+["Tikiapara", "TPKR", "rail_tikiapara"],
+["Titagarh", "TGH", "rail_titagarh"],
+["Tollygunge", "TLG", "rail_tollygunge"],
+["Tribeni", "TBAE", "rail_tribeni"],
+["Udairampur", "URP", "rail_udairampur"],
+["Ukilerhat", "UKLR", "rail_ukilerhat"],
+["Uluberia", "ULB", "rail_uluberia"],
+["Uttar Radhanagar", "UTN", "rail_uttar_radhanagar"],
+["Uttarpara", "UPA", "rail_uttarpara"]
+]
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rows=JSON.parse($('providers').textContent);
+const stations=JSON.parse($('stationData').textContent);
+const isPhone=matchMedia('(max-width:690px)');
+const num=value=>value.toLocaleString('en-IN');
+const paths={
+  Rail:'M6 2h12q2 0 2 3v11l-3 2H7l-3-2V5q0-3 2-3M4 10h16M12 2v8M8 18l-3 4m11-4 3 4M8 14h.2M16 14h.2',
+  Bus:'M5 3h14q2 0 2 3v12H3V6q0-3 2-3M3 12h18M3 7h18M6 18v3m12-3v3M7 15h.2M17 15h.2',
+  Metro:'M3 20V10a9 9 0 0 1 18 0v10M8 17V8l4 5 4-5v9',
+  Ferry:'M2 19q3 3 5 0 5 3 9 0 4 3 6 0M5 16l-2-5 9-3 9 3-2 5M6 10V5h12v5M12 5V2M12 8v8',
+  Auto:'M4 18h16v-6l-3-7H7l-3 7v6M4 12h16M7 18v3m10-3v3M7 15h.2M17 15h.2',
+  Tram:'M12 6V2M7 2h10M6 6h12v12H6zM6 13h12M9 18l-3 4m9-4 3 4',
+  all:'M6 7h12M6 12h12M6 17h12M3 3h18v18H3z'
+};
+const icons=mode=>'<div class="icon '+mode+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[mode]+'"/></svg></div>';
+const html=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const requests={
+  ntes:'Can CRIS authorize a limited on-demand NTES pilot for Kolkata suburban EMU and MEMU trains on Eastern and South Eastern Railway? We need origin dates, service exceptions, the last reported station, delay, station-specific forecasts, expected platforms and update times. Please confirm whether public web and Android display, comparison and provider fallback are permitted. Could you share trial terms, quotas, tariffs, attribution, retention requirements and the approved access process?',
+  rail:'Can you provide a small read-only trial for Kolkata suburban trains 34164 (SDAH to KBGB) and 38305 (SHM to MCA), plus a Howrah service crossing midnight? We need origin service dates, ordered station codes, scheduled and forecast times, cancellations, and the original measurement timestamp. Please indicate which fields are measured, modelled or scheduled.',
+  bus:'Could you confirm current tracking coverage for VS-1, VS-2 and AC-39 in both directions, and separately for private route 45B? Please share a small passenger-safe sample with trip and stop IDs, direction, start time, measurement time, vehicle locations or stop predictions, plus a matching route and stop list.',
+  stop:'Could your RPIDS team share a two-stop New Town pilot of upcoming bus arrivals? We need the display-to-stop mapping, direction, routes, timestamp of the last observation, ETA basis and outage behavior. We only need passenger-facing information.',
+  metro:'Could we evaluate upcoming Blue and Green line arrivals at Esplanade and one other station? Please include line, station, direction, destination, platform if public, forecast basis, measurement timestamp and service suspensions.',
+  loko:'We tested an on-demand train status button locally, with linked “Train data by Loko” credit alongside each result. Can you confirm coverage of Kolkata local trains 34164 and 38305 and the meaning of lastUpdateIsoDate? What separate arrangement would be needed for any server-side use? We will keep background queries off.',
+  ferry:'Could you confirm which passenger ferries on the Hooghly report positions, and supply an authorized pilot matching two public vessel identifiers to dated crossing assignments, departure times and terminals? Please include source time, coverage gaps and any public display restrictions.',
+  auto:'Can you introduce us to a shared-auto route association for a pilot of voluntary, anonymous stand wait estimates? We would like to confirm the route, working hours, method of observation and permission to display aggregate waits.',
+  tram:'Could you confirm currently operating Kolkata tram lines and the availability of timestamped public departures, service changes or suspensions? Please provide the dates, route IDs, scheduled service and stop IDs for a trial.',
+  shuttle:'Could you confirm your active Kolkata corridors and whether a partner can display a small sample of timestamped stop ETAs? We need the matching schedule, stop IDs, fare and reservation rules without any booking, driver or rider identifiers.',
+  community:'Could we evaluate consent-cleared, aggregated Kolkata bus sightings on a single corridor? We would show source and age, without retaining tracks. Please describe recency, confidence thresholds, safeguards and permitted display.',
+  multi:'Which Kolkata operators offer live observations through your API? Please share samples from Howrah, Esplanade or New Town with original update time, stop ID, run identity, direction and flags for scheduled, estimated and observed values.'
+};
+function draft(row){
+ const [name,,,,signal,,,,,kind]=row;
+ return 'Subject: Kolkata transit data pilot for Kal Route — '+signal+'\n\nHello '+name+' team,\n\nWe are evaluating passenger information for Kal Route, a Kolkata trip planner for Android and the web. '+requests[kind]+'\n\nPlease confirm trial access, pricing, request limits, update cadence, permitted use in route planning and notifications, required credit, caching and display rights. We do not need passenger data or a public copy of your database. A secure onboarding link is preferable to credentials by email.\n\nIf another team manages these requests, please direct us to them.\n\nThank you,\nKal Route';
+}
+for(const choice of ['Bus','Rail','Metro','Ferry','Tram','Auto']) $('mode').add(new Option(choice,choice));
+for(const type of [...new Set(rows.map(r=>r[2]))].sort()) $('access').add(new Option(type,type));
+let selected=0,filtered=[],returnY=0;
+const drafts=new Map();
+function details(){
+ const row=rows[selected];
+ if(!row){$('detail').innerHTML='<h3>Try a broader search</h3><p class="caption">Clear one filter or search another mode.</p>';return;}
+ const [name,modes,channel,priority,signal,terms,evidence,ask,contact,kind,links]=row;
+ const sources=Object.entries(links).map(([label,url])=>'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(label)+'</a>').join('');
+ const rank={Pilot:'Pilot candidate',Enquire:'Request evidence',Review:'Check eligibility',Reference:'Reference only'}[priority];
+ $('detail').innerHTML='<button id="back" class="link">← All results</button>'+
+ '<div class="source-top"><span class="badge '+priority+'">'+rank+'</span><small>'+html(channel)+' · '+html(modes.replaceAll(' ',' / '))+'</small></div>'+
+ '<h2 tabindex="-1" id="activeSource">'+html(name)+'</h2><p class="subtitle">'+html(signal)+'</p><p class="copy">'+html(evidence)+'</p>'+
+ '<div class="data"><small>Access &amp; cost</small><p>'+html(terms)+'</p></div>'+
+ '<div class="note"><small>Recommended action</small><p>'+html(ask)+'</p></div>'+
+ '<div class="who">'+html(contact)+'</div>'+
+ (kind?'<details><summary>Prepare an access request</summary><div class="inquiry"><textarea id="letter" aria-label="Editable access request" spellcheck="false"></textarea><div class="actions"><button id="copy" class="primary">Copy draft</button><span class="muted" id="notice" role="status">Local draft only. Nothing is sent.</span></div></div></details>':'')+
+ '<div class="data"><small>Sources &amp; documentation</small><div class="actions">'+sources+'</div></div>';
+ $('back').onclick=()=>{
+    $('directory').classList.remove('reading');
+    document.querySelector('.entry[aria-pressed=true]')?.focus({preventScroll:true});
+    window.scrollTo(0,returnY);
+ };
+ if(kind){
+  $('letter').value=drafts.get(name)??draft(row);
+  $('letter').oninput=event=>{
+    drafts.set(name,event.target.value);
+    $('notice').textContent='Kept in this tab until reload.';
+  };
+  $('copy').onclick=async()=>{
+   const input=$('letter'),notice=$('notice');
+   let ok=false;
+   try{await navigator.clipboard.writeText(input.value);ok=true;}catch{
+    input.focus();input.select();try{ok=document.execCommand('copy');}catch{}
+   }
+   notice.textContent=ok?'Copied. Review before sending.':'Select and copy the highlighted text.';
+  };
+ }
+}
+function choose(i){
+ returnY=window.scrollY;
+ selected=i;
+ document.querySelectorAll('.entry').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.id)===i)));
+ details();
+ $('directory').classList.add('reading');
+ if(isPhone.matches){
+  $('activeSource').focus({preventScroll:true}); $('directory').scrollIntoView();
+ }else if($('detail').getBoundingClientRect().top<0){$('detail').scrollIntoView();}
+}
+function filter(){
+ const q=$('search').value.trim().toLowerCase().split(/\s+/),mode=$('mode').value,type=$('access').value;
+ filtered=rows.map((r,i)=>i).filter(i=>{
+  const r=rows[i],text=r.slice(0,9).join(' ').toLowerCase();
+  return (!mode||r[1].split(' ').includes(mode))&&(!type||r[2]===type)&&q.every(term=>text.includes(term));
+ });
+ $('directory').classList.remove('reading');
+ $('count').textContent=filtered.length+' of '+rows.length+' sources & leads';
+ $('csv').disabled=!filtered.length;
+ if(!filtered.includes(selected))selected=filtered[0]??-1;
+ const list=$('list');
+ list.innerHTML=filtered.length?'':'<div class="padded"><strong>No matching sources</strong><p>Try clearing filters.</p></div>';
+ for(const i of filtered){
+  const [name,modes,channel,priority]=rows[i],button=document.createElement('button');
+  button.className='entry';button.dataset.id=i;
+  button.setAttribute('aria-pressed',String(i===selected));
+  button.innerHTML=icons(modes.includes(' ')?'all':modes)+'<div><strong>'+html(name)+'</strong><span>'+
+    html(modes.split(' ').length>3?'Multiple modes':modes.replaceAll(' ',' · '))+' &nbsp;/&nbsp; '+html(channel)+
+    (priority==='Pilot'?' &nbsp;·&nbsp; Pilot':'')+'</span></div><div class="chevron" aria-hidden="true">›</div>';
+  button.onclick=()=>choose(i);
+  list.append(button);
+ }
+ list.scrollTop=0;
+ details();
+}
+function clearFilters(){
+ $('search').value=$('mode').value=$('access').value='';
+ selected=0;filter();
+}
+for(const id of ['search','mode','access']) $(id).addEventListener('input',filter);
+$('reset').onclick=clearFilters;
+$('csv').onclick=()=>{
+ const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+ const cells=[['Source','Modes','Access','Priority','Information','Cost or terms','Evidence','Next action','Contact','Sources','Research date']];
+ for(const i of filtered){
+   const row=rows[i];
+   cells.push([...row.slice(0,9),Object.values(row[10]).join(' | '),'2026-12-25']);
+ }
+ const csv=cells.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+ const file=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=file;link.download='kolkata-transit-sources.csv';link.click();
+ setTimeout(()=>URL.revokeObjectURL(file),3000);
+};
+function panel(name){
+ for(const button of document.querySelectorAll('nav button')){
+  const active=button.dataset.panel===name;
+  $(button.dataset.panel).hidden=!active;
+  button.setAttribute('aria-pressed',String(active));
+ }
+ $('directory').classList.remove('reading');
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>panel(b.dataset.panel);
+for(const links of document.querySelectorAll('[data-go]')){
+ for(const i of links.dataset.go.split(',').map(Number)){
+  const b=document.createElement('button');b.className='link';b.textContent=rows[i][0]+' →';
+  b.onclick=()=>{
+   panel('directory');clearFilters();choose(i);
+   if(!isPhone.matches)document.querySelector('.entry[aria-pressed=true]').scrollIntoView({block:'nearest'});
+   $('directory').scrollIntoView();
+   returnY=window.scrollY;
+  };
+  links.append(b);
+ }
+}
+function stationFilter(){
+ const q=$('stationSearch').value.trim().toLowerCase();
+ const matches=stations.filter(row=>row.some(value=>value.toLowerCase().includes(q)));
+ matches.sort((a,b)=>Number(b[1].toLowerCase()===q)-Number(a[1].toLowerCase()===q));
+ $('total').textContent=matches.length+' of '+stations.length+' stations';
+ $('matches').innerHTML=matches.map(([station,code,id])=>'<tr><td>'+html(station)+'</td><td><strong>'+html(code)+'</strong></td><td><code>'+html(id)+'</code></td></tr>').join('')||'<tr><td colspan="3">No station matches. Try a station code.</td></tr>';
+ $('matches').parentElement.parentElement.scrollTop=0;
+}
+$('stationSearch').oninput=stationFilter;
+$('clearStation').onclick=()=>{$('stationSearch').value='';stationFilter();};
+const fields=['boards','hours','days','seconds'].map($);
+function calculate(){
+ if(fields.some(f=>f.value===''||!f.validity.valid)){
+  $('estimate').innerHTML='<h3>Check the values</h3><p>Use whole numbers. Choose 1–355 stations, 1–24 hours, 1–31 days and 1–3,600 seconds.</p>';return;
+ }
+ const [boards,hours,days,interval]=fields.map(f=>Number(f.value));
+ const day=boards*Math.ceil(hours*3600/interval),month=day*days,rate=boards*Math.ceil(60/interval);
+ const plans=[['Starter',699,40000,120],['Growth',2499,150000,300],['Scale',6499,500000,600]];
+ const tier=plans.find(p=>month<=p[2]&&rate<=p[3]);
+ const evalOK=month<=500&&day<=100&&rate<=60;
+ $('estimate').innerHTML='<small>Requests per month</small><h2>'+num(month)+'</h2><p>'+num(day)+' per day · up to '+num(rate)+' per minute</p>'+
+ '<div class="data"><small>First commercial tier within listed limits</small><h3 id="planName">'+
+ (tier?tier[0]+' · ₹'+num(tier[1])+' / month':'Request a custom quote')+'</h3>'+
+ '<p>'+(tier?num(tier[2]-month)+' calls left out of '+num(tier[2])+'. Allow additional capacity for retries.':'The monthly or per-minute limit exceeds a listed tier.')+'</p></div>'+
+ '<div class="data"><p>'+(evalOK?'Within the free evaluation quota. The free plan excludes commercial use.':'Exceeds at least one free evaluation limit.')+
+ (interval>90?' The interval is longer than the app’s 90-second freshness window.':'')+'</p><div class="actions"><a href="https://railcore.tech/pricing" target="_blank" rel="noopener noreferrer">RailCore pricing</a><a href="https://railcore.tech/legal/api-terms" target="_blank" rel="noopener noreferrer">Usage terms</a></div></div>';
+}
+for(const f of fields)f.oninput=calculate;
+for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>{
+ b.dataset.case.split(',').forEach((v,i)=>fields[i].value=v);calculate();
+};
+filter();calculate();stationFilter();
+</script>
+</body>
+</html>

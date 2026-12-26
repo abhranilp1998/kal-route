@@ -1,13 +1,16 @@
 {
-    "name": "commute_planner",
-    "short_name": "commute_planner",
-    "start_url": ".",
+    "name": "Kal Route",
+    "short_name": "Kal Route",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#111315",
+    "theme_color": "#111315",
+    "description": "Plan a Kolkata trip for today or tomorrow. Compare routes and find when to leave.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "related_applications": [
+        {"platform": "webapp", "url": "manifest.json"}
+    ],
     "icons": [
         {
             "src": "icons/Icon-192.png",
@@ -31,5 +34,11 @@
             "type": "image/png",
             "purpose": "maskable"
         }
+    ],
+    "scope": "./",
+    "lang": "en-IN",
+    "categories": [
+        "travel",
+        "navigation"
     ]
 }

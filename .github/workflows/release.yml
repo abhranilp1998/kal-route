@@ -20,13 +20,50 @@ env:
   FLUTTER_VERSION: "3.50.0" # first stable with Dart 3.14 (pubspec needs ^3.14.0)
   JAVA_VERSION: "21" # AGP 9.x lint needs a JDK 21 runtime; bytecode still targets 17
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  GTFS_RT_URL: ${{ vars.GTFS_RT_URL }}
 
 defaults:
   run:
     working-directory: app
 
 jobs:
+  preflight:
+    name: Check release scope and verify transit feeds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+      - name: Require explicit approval for the configured data mode
+        env:
+          RELEASE_ENABLED: ${{ vars.KAL_ROUTE_RELEASE_ENABLED }}
+          ON_DEMAND_TAG: ${{ vars.KAL_ROUTE_ON_DEMAND_TAG }}
+        run: |
+          if [[ -z "$GTFS_RT_URL" ]]; then
+            if [[ -z "$ON_DEMAND_TAG" || "$TAG" != "$ON_DEMAND_TAG" ]]; then
+              echo "::error::On-demand publication requires explicit approval for this tag."
+              exit 1
+            fi
+            echo "On-demand release. Automatic journey feed disabled."
+          elif [[ "$RELEASE_ENABLED" != "true" ]]; then
+            echo "::error::Automatic feed publication requires separate approval."
+            exit 1
+          fi
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter test tool/check_feed.dart --reporter expanded
+      - if: env.GTFS_RT_URL != ''
+        run: flutter test tool/check_realtime.dart --dart-define=GTFS_RT_URL="$GTFS_RT_URL" --reporter expanded
+
   android:
+    needs: preflight
     name: Signed APK + AAB
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -39,7 +76,7 @@ jobs:
       - name: Derive versionName / versionCode from tag
         id: ver
         run: |
-          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::error::Tag '$TAG' must look like vMAJOR.MINOR.PATCH"; exit 1
           fi
           major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
@@ -75,17 +112,10 @@ jobs:
           KAL_ROUTE_KEYSTORE_PASSWORD: ${{ secrets.KAL_UPLOAD_STORE_PASSWORD }}
           KAL_ROUTE_KEY_ALIAS: ${{ secrets.KAL_UPLOAD_KEY_ALIAS }}
           KAL_ROUTE_KEY_PASSWORD: ${{ secrets.KAL_UPLOAD_KEY_PASSWORD }}
-          MAPS_KEY: ${{ secrets.MAPS_KEY }}
           BUILD_NAME: ${{ steps.ver.outputs.version }}
           BUILD_NUMBER: ${{ steps.ver.outputs.code }}
         run: |
-          args=(--release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER")
-          if [ -n "$MAPS_KEY" ]; then
-            echo "MAPS_KEY secret present: passing it via --dart-define"
-            args+=(--dart-define=MAPS_KEY="$MAPS_KEY")
-          else
-            echo "No MAPS_KEY secret: building with keyless OSM/OSRM routing"
-          fi
+          args=(--release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" --dart-define=GTFS_RT_URL="$GTFS_RT_URL")
           flutter build apk "${args[@]}"
           flutter build appbundle "${args[@]}"
       - name: Verify signature and version
@@ -93,14 +123,25 @@ jobs:
           BUILD_NAME: ${{ steps.ver.outputs.version }}
           BUILD_NUMBER: ${{ steps.ver.outputs.code }}
         run: |
+          set -eo pipefail
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           apk=build/app/outputs/flutter-apk/app-release.apk
           "$bt/apksigner" verify --print-certs "$apk" | tee /tmp/certs.txt
           if grep -q "CN=Android Debug" /tmp/certs.txt; then echo "::error::APK is debug-signed"; exit 1; fi
-          "$bt/aapt2" dump badging "$apk" | head -1 | tee /tmp/badging.txt
+          # The published v1.1.0 certificate must still allow in-place updates.
+          expected=e1ad93febeada9ec06db41ba698dd1301d8e9f1f015fe0b9acad0f4f395a324d
+          actual=$(awk '/certificate SHA-256 digest:/ {print $NF}' /tmp/certs.txt)
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Signing certificate does not match the published Kal Route APK."
+            exit 1
+          fi
+          "$bt/aapt2" dump badging "$apk" | sed -n '1p' | tee /tmp/badging.txt
+          grep -Fq "name='com.abhranil.commute_planner'" /tmp/badging.txt
           grep -q "versionCode='$BUILD_NUMBER'" /tmp/badging.txt
           grep -q "versionName='$BUILD_NAME'" /tmp/badging.txt
-          jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tail -1
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 ../tools/check_android_manifest.py
+          jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tee /tmp/bundle.txt
+          grep -q 'jar verified' /tmp/bundle.txt
       - name: Collect assets + checksums
         run: |
           mkdir -p "$RUNNER_TEMP/dist"
@@ -117,6 +158,7 @@ jobs:
           if-no-files-found: error
 
   web:
+    needs: preflight
     name: Web build for Pages
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -131,11 +173,8 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - name: flutter build web
-        env:
-          MAPS_KEY: ${{ secrets.MAPS_KEY }}
         run: |
-          args=(--release --base-href "/${GITHUB_REPOSITORY#*/}/")
-          [ -n "$MAPS_KEY" ] && args+=(--dart-define=MAPS_KEY="$MAPS_KEY")
+          args=(--release --base-href "/${GITHUB_REPOSITORY#*/}/" --dart-define=GTFS_RT_URL="$GTFS_RT_URL")
           flutter build web "${args[@]}"
           cp build/web/index.html build/web/404.html
           touch build/web/.nojekyll
@@ -146,7 +185,7 @@ jobs:
 
   github-release:
     name: GitHub Release
-    needs: android
+    needs: [web, android]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -172,7 +211,7 @@ jobs:
 
   pages:
     name: Deploy to GitHub Pages
-    needs: [web, android]
+    needs: [web, github-release]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

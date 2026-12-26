@@ -1,172 +1,95 @@
-# Commute Planner (v1.1)
+# Kal Route
 
 [![CI](https://github.com/abhranilp1998/kal-route/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abhranilp1998/kal-route/actions/workflows/ci.yml)
 [![Release](https://github.com/abhranilp1998/kal-route/actions/workflows/release.yml/badge.svg)](https://github.com/abhranilp1998/kal-route/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/abhranilp1998/kal-route)](https://github.com/abhranilp1998/kal-route/releases/latest)
 [![Web demo](https://img.shields.io/badge/web-GitHub%20Pages-blue)](https://abhranilp1998.github.io/kal-route/)
 
-Personal commute planner for Kolkata. Save your places on a map, add tomorrow's
-trips, and every night the app fetches transit routes (metro, bus, auto, walk)
-and sends one card: "2 trips tomorrow · First: leave Home at 9:07 for College (arrive 9:55)".
+Kal Route plans Kolkata journeys for today and tomorrow on Android and the web. Version 1.2.0 adds India-wide transit lookups, foreground journey guidance, suburban train checks and personal map markers. See [release checks and provider setup](RELEASE_READINESS.md).
 
-```
-commute-app/
-  mockups/       HTML/CSS design mockups + PNGs
-  screenshots/   screenshots of the running web build (390x844 @2x), incl. map picker
-  app/           Flutter project (package: commute_planner)
-  tools/         playwright scripts (mockups, screenshots, web integration-test runner)
-  DRY_RUN.md     end-to-end dry-run checklist with pass/fail
-  commute_planner-debug.apk   debug APK (example route data, no key)
-```
+## Check a bus in India
 
-## Stack and why each dependency
+Open **Plan → Live transit** and choose a city or operator. Kolkata is selected first. Search by local name, such as কলকাতা, दिल्ली or ಬೆಂಗಳೂರು. Try **Delhi → Route → ५३४ → Find buses**, then tap a bus and choose **Update position**. You can also search a bus ID or a stop where supported. Times use IST.
 
-| Need | Package (version) | Why |
-|---|---|---|
-| UI | Flutter 3.50.0 stable, Dart 3.14, `material_ui` | current stable; `material_ui` is the new home of Material widgets |
-| State | `flutter_riverpod` 3.5 | stream providers over drift watch queries |
-| Navigation | `go_router` 18.1 | bottom-bar shell + pushed route detail |
-| **Database** | `drift` 2.35.4, `drift_flutter` 0.3.1, `drift_dev` + `build_runner` | see below |
-| Prefs | `shared_preferences` 2.5 | only the small settings object (notify time, buffer, priority) |
-| Routing data | Google Directions API via `http` 1.6 | real transit routes when `MAPS_KEY` is set |
-| Map | `flutter_map` 8.3.2 + `latlong2` 0.10 + OpenStreetMap tiles | real map without an API key; works on Android and web |
-| Geocoding | Nominatim (OSM) via `http` | address search + reverse geocoding without a key |
-| Location | `geolocator` 14.1.2 | GPS on Android, browser Geolocation on web |
-| Links | `url_launcher` 6 | OSM copyright attribution link (required by the tile policy) |
-| Background | `workmanager` 0.10.10 | Android WorkManager one-off job, rescheduled nightly |
-| Notifications | `flutter_local_notifications` 23.0.2 | the nightly card |
+The [India data guide](research/india-live.md) covers 72 networks. The provider lists 16 with vehicle positions and 12 with arrival predictions. Coverage and freshness vary. **Kolkata and WBTC have timetable searches only** through this source. Look for **Check stop** during a bus journey. The optional **International** directory opens independent vehicle lookups. Selecting a network leaves the planner's timetable and saved trips unchanged.
 
-**Why Drift and not Isar Community.** `isar_community` 3.4.1 does work with
-Dart 3.14, but Isar 3 has no production web backend, its migration story is
-"schemaless, hope for the best", and it ships its own native core per ABI. Drift
-is SQLite: proper schema, foreign keys with `ON DELETE CASCADE`, indexes
-(`trips_date_idx`, `trips_status_idx`), versioned migrations with schema
-snapshots and generated migration tests, the same engine on Android (native
-SQLite) and web (SQLite compiled to WebAssembly, `web/sqlite3.wasm` +
-`web/drift_worker.js`, persisted in IndexedDB/OPFS), and it is actively
-released (2.35.4 shipped this month).
+## Start on a phone
 
-**Background isolate access.** The workmanager job runs in a separate Flutter
-engine and opens the same SQLite file (`AppDatabase()`), with `WAL` journal mode
-and `busy_timeout = 5000` so it can write while the UI holds a connection.
-`shareAcrossIsolates: true` shares one connection between isolates of the same
-engine. Because separate engines can't share drift's stream updates, the app
-re-runs its watch queries when it returns to the foreground
-(`AppLifecycleListener` → `markTablesUpdated`).
+On your first web visit, [choose how to open Kal Route](screenshots/1.2.0-local/mobile/web-options.png) before the planner downloads. **Use in browser** suits a phone with limited space. **Install web app** asks Chrome for an app that opens in its own window. Confirm **Install** and check Android Settings → Apps for Kal Route. If Chrome offers only a shortcut, cancel and continue in the browser. **Get the Android app** opens the latest published release. Only the native Android app has nightly notifications.
 
-**Migrations.** `schemaVersion = 1`, snapshot in `drift_schemas/commute_planner/`.
-When the schema changes: bump `schemaVersion`, add a step in
-`MigrationStrategy.onUpgrade`, run `dart run drift_dev make-migrations`, and
-`test/drift/commute_planner/migration_test.dart` verifies every upgrade path.
-Data from the first build (JSON in shared_preferences) is imported once, in a
-transaction, by `core/db/legacy_import.dart`.
+On the [Plan tab](screenshots/1.2.0-local/mobile/web-start.png), choose **Try a sample trip** to compare two Howrah to Bandel trains, or go straight to **Add place**. The example needs no GPS, account or timetable download. Skip at any time. **Settings → Replay walkthrough** opens it again. **Settings → Installation options** explains each choice.
 
-## Map picker
+Use **Check installation** if Chrome has accepted the request and you are still waiting. The chooser checks for this web app and hides the duplicate install button when it finds it. If installation stays unconfirmed, check Android Settings → Apps and Google Play. The browser and installed web app use site storage. The native app keeps its own data. There is no sync between them. Reopening a saved journey offline on the web depends on the app files and local data still being available. Clearing site data can remove saved trips. See the [phone test report](MOBILE_READINESS.md) for installation status and limitations.
 
-Places → Add place → **Pick on map** opens a full-screen OpenStreetMap view:
-- pan the map or tap anywhere to drop the pin (pin stays centred),
-- search an address or landmark (Nominatim, on submit; biased to Kolkata, limited to India),
-- "my location" button (geolocator),
-- the pin is reverse-geocoded to fill the address, which you can still edit.
+## Find a train or stop
 
-Nominatim usage policy is respected: requests are serialised and spaced at
-least 1.1 s apart, results are cached, there is no search-as-you-type, and
-Android sends a `User-Agent` identifying the app (browsers don't allow setting
-User-Agent, so on web the browser's own UA and Referer identify it). OSM tiles
-use `userAgentPackageName` and show the required attribution.
+- **Local trains** finds a service by number, boarding station or code. Try **SDAH**, tap **Add destination** and enter **BP** for direct departures to Barrackpore. Search **31922** for a specific train, including an earlier departure. You can use Bengali, Devanagari or Western digits. Select a train to change the boarding or exit stop. Times are in IST. Station searches use the day you board, including after midnight.
+- **Copy number & open NTES** opens [Indian Railways](https://enquiry.indianrail.gov.in/mntes/) from train details, route previews and saved trips. Paste the five digits into **Spot Your Train**. Verify the date it left its original station, especially for overnight journeys and partial timetables. NTES can initially select an earlier day.
+- **Check train** requests an in-app fallback using the train number and start date. [Train data by Loko](https://loko.devh.in). The card distinguishes the latest reported delay from boarding and arrival estimates. Current results expire within 90 seconds. An older station observation can remain under **Last known** for up to 15 minutes. [Checks across 27 rail corridors](research/kolkata/live-check-2026-12-25.md) found conflicting times and platforms. Confirm at the station. See [a simulated report](screenshots/1.2.0-local/train-simulated.png).
+- **Check departures with Loko** sends a station code when you tap. Look for it within three hours of a mapped train’s boarding time. It checks the [station listing](https://loko.devh.in/docs/live-station) for that run. A disagreement with the train report prompts a station check. The listing never changes your itinerary.
+- **Nearby stops** searches within 3 km of a saved place, map pin or one-time location. Distance is straight-line. Select a mode, save a public stop, choose **Plan from here** with a second pin or use **Departures** for a station. Enable **Prepare nearby stops** here or in Settings to see the closest stop and, when available, a scheduled train in the next hour at the nearest rail station. GPS stays off by default. The app keeps these results in memory for at most two minutes and clears them on hide or opt-out. It never tracks in the background or sends your position to train services.
+- **Check with operators** opens relevant passenger services. These include NTES, RailRadar, Metro Railway notices and line timetables, Yatri Sathi, BusBusGo, ferry information and tram contacts. These links open outside Kal Route and may have their own permissions and coverage limits.
 
-## Leave time, buffer and timeline
+The [NTES access plan](research/kolkata/ntes-access.md) covers the opt-in client and required railway authorization. On Android, NTES and Yatri Sathi open directly when installed. Otherwise you get the NTES website or the Yatri Sathi store listing. Live in-app NTES access and physical platform accuracy remain unverified. The [RailCore pilot](research/kolkata/railcore.md) runs separately on loopback with a server-side key.
 
-The leave time is stored on the trip together with the buffer used to compute
-it (`leaveAt = route departure − buffer`). The card shows "9:07 LEAVE · incl. 5 min
-buffer"; the route timeline starts with **Leave Home 9:07**, a **☕ Buffer 5 min**
-segment, **Set off 9:12**, then each leg; the notification says "leave Home at 9:07".
+## Kolkata live data research
 
-## Routes: Google or example data
+See the [rail access contacts](research/kolkata/ntes-access-update.md), [bus pilots](research/kolkata/wb-bus-access.md) and [commercial comparison](research/kolkata/paid-access.md). The [provider guide](research/kolkata/index.html) works offline. Open it in a browser to filter sources, draft access requests, estimate call volume and look up rail station codes. The [access and integration plan](research/kolkata/README.md) includes public catalogue results, provider conditions and sample checks. [Download the comparison as CSV](research/kolkata/providers.csv).
 
-`--dart-define=MAPS_KEY=...` uses the Google Directions API (transit). Without a
-key the app uses `MockDirectionsClient`: hand-written, plausible Kolkata routes,
-labelled "Example Kolkata routes" in the app and "EXAMPLE ROUTE DATA" on the
-timeline. Trips record which source planned them (`routeSource`).
+## Plan a trip
 
-## Run
+1. On **Plan**, tap **Add place** and **Search or pick on map**. Search an area or landmark, tap the map or use the current location. Check the pin and its name. Repeat for the destination.
+2. Select **Add trip**. Choose the start, destination, travel day and arrival time in the [trip planner](screenshots/1.2.0-local/mobile/preview.png). Tomorrow is the default. Today suggests an arrival 90 minutes ahead, capped at 23:59. Times are in the device time zone.
+3. For a planned break, save a third pin and choose **Add a stop**. Choose one intermediate place and a minimum stay of 5–120 minutes in five-minute steps. The planner works back from your arrival deadline. It shows any spare time at the stop separately from the wait to board. If the two sections don’t fit, change the time, shorten the break or remove the stop.
+4. Compare up to five distinct routes. Each shows the buffered leave time, arrival, duration, transit lines, transfers, walking and available fare. Pick a route and expand **All stops and times** for intermediate stops, directions and waits. Short connections flag less than five scheduled minutes to board a train after the minimum break and any walk.
+5. **Plan it** saves the selected timetable locally. The leave time and duration include the configured buffer once. Refresh favours a chosen route if the same transit legs still meet the constraints. Only a direct trip can be saved without a route.
+6. Open a trip from **Today** or the tomorrow list to check service updates. Use refresh to fetch a new timetable and replan. If the fetch fails, the saved itinerary stays visible with a warning. Check the reported station and time when comparing sources. Platform listings are provisional.
+7. On Android, choose **Settings → Enable nightly notifications** to request a nightly card. You can refresh and read the summary in the app without notification permission.
+
+In **Settings → Transit feeds**, view the timetable source, version, validity dates, download time, service counts, modes and next-day coverage. An optional provider can supply matched predictions or positions. The screen tests a public URL before allowing it to be saved on that device. **Automatic GTFS Realtime updates are off by default.** Never enter a key or a train lookup endpoint here. The app never treats an absent observation as evidence that a vehicle is on time.
+
+## Follow a journey
+
+1. Open a saved timetable and tap [Start journey](screenshots/1.2.0-local/mobile/xiaomi/new-detail.png). The map shows stops, changes and walking connections. **Choose stop** lets you join [partway through a trip](screenshots/1.2.0-local/mobile/xiaomi/midway.png) or correct progress. **Next stop** works without GPS. **Finish break** resumes after a planned stay.
+2. Tap **Use live location** to follow your phone in the foreground. Blue shows your position. Green appears only for a fresh vehicle report matched to the run. Timetable lines join stops directly and can diverge from streets or tracks. Check your stop if you see a deviation warning. **Walk in Google Maps** sends the next walking destination to Maps.
+3. Tap [Routes from here](screenshots/1.2.0-local/mobile/xiaomi/reroute.png) to plan from a recent accurate fix or a pin. Compare options, allow 30 minutes more if necessary, and select **Follow this route**. Upcoming breaks carry over. The alternative lasts for this session. **End** returns to the saved plan.
+4. Tap **+** and touch the map to save a named marker. On the place picker, use **+** at the selected pin. In the emoji choices, tap [the second +](screenshots/1.2.0-local/mobile/xiaomi/emojiopen.png) to choose another symbol or enter an emoji from the keyboard. Tap a saved marker to edit or remove it. Markers stay on the device and leave your itinerary unchanged.
+
+GPS stops when you pause it, hide the app, leave the journey or reach the destination. It does not save a trail. The map loads tiles for the area on screen. If GPS is too approximate or unavailable, you can keep using the stop list. Older saved trips may require the original timetable or a refresh to show stop locations.
+
+## Data and limitations
+
+- The [Calcutta Transport GTFS archive](https://github.com/arkodeepg/calcutta-transport) supplies scheduled times and frequency estimates. Bus and auto services can be approximate. The client downloads one timetable for all journeys, plans locally, and reuses the validated archive in memory for up to an hour. A network connection is needed to load or refresh it. Saved routes remain readable offline.
+- The router checks Kolkata service days, calendar exceptions, overnight service and directed transfers. It searches backwards from the arrival deadline with up to three vehicles, a five-hour search window and up to one hour between connections. It reserves a full headway for frequency estimates or two minutes for scheduled boarding. Results are a bounded selection. Walking uses distance estimates, with water-crossing checks, up to 1.2 km at either end and up to 900 m for walk-only options. Verify the street route and accessibility before setting off.
+- The [place index](https://arkodeepg.github.io/calcutta-transport/data/places.json) is searched locally after download. Neither the timetable nor the index request includes saved coordinates or the address query. Nearby landmarks can be approximate. The map requests [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles for the visible area. Opening Google Maps shares the journey endpoints with Google. Vehicle links open their coordinates in OpenStreetMap.
+- Calcutta Transport and © OpenStreetMap contributors, ODbL 1.0. See the [source credits](https://github.com/arkodeepg/calcutta-transport/blob/main/CREDITS.md), including place data credits. The derived water geometry is included in [kolkata_water.json](app/assets/kolkata_water.json). [extract_water.py](tools/extract_water.py) rebuilds it from the public network file.
+- Nightly refresh covers tomorrow's active trips. Android WorkManager requires connectivity and can be delayed by system power policies. Notifications depend on user permission and the channel. Web users can run the refresh in Settings. An unavailable route is counted separately and its old leave time is excluded from the new summary.
+
+## Development
+
+Use Flutter 3.50.x, Dart 3.14 and JDK 21 for Android. The Flutter package is in [app](app). CI pins its SDK in [ci.yml](.github/workflows/ci.yml).
 
 ```bash
 cd app
-flutter pub get
-dart run build_runner build        # drift code generation
-
-flutter run -d chrome                                   # web
-flutter run --dart-define=MAPS_KEY=YOUR_KEY             # Android, real routes
-flutter build apk --debug --dart-define=MAPS_KEY=YOUR_KEY
-flutter build web && (cd build/web && python3 -m http.server 8099)
-```
-
-Android notes: `compileSdk = 37` (needed by flutter_local_notifications 23 and
-androidx.core 1.19), core library desugaring on, and the manifest declares
-`POST_NOTIFICATIONS`, `INTERNET` and location permissions.
-`android.builtInKotlin=true` (AGP 9 built-in Kotlin) so no plugin applies the
-legacy Kotlin Gradle Plugin. See "Known limitations" about the remaining warning text.
-
-## Tests
-
-```bash
+flutter pub get --enforce-lockfile
+dart run build_runner build
 flutter analyze
-flutter test                     # unit + DB + migration tests
+flutter test --coverage
+flutter test tool/check_feed.dart --reporter expanded
+flutter run -d chrome
 ```
 
-Integration test (`integration_test/app_flow_test.dart`) drives the real app:
-map picker (live OSM + Nominatim) → add place → add trip → route detail → run
-nightly job → checks the database.
+The deterministic tests use fixtures. The separate feed check exercises public timetable and place downloads. For browser and emulator instructions see [app/README.md](app/README.md). [DRY_RUN.md](DRY_RUN.md) and the original screenshots are historical.
 
-```bash
-# Web, headless Chrome: build the test as a web app and run it with the playwright runner
-flutter build web -t integration_test/app_flow_test.dart --profile -o /tmp/itweb
-(cd /tmp/itweb && python3 -m http.server 8111) &
-node ../tools/run_it_web.js 8111      # prints the test log; needs tools/node_modules (npm i playwright-core)
+## Storage and upgrades
 
-# Official driver (needs chromedriver matching Chrome on :4444)
-flutter drive --driver=test_driver/integration_test.dart \
-  --target=integration_test/app_flow_test.dart -d web-server --browser-name=chrome --headless
+Drift stores places, trips and the timetable snapshot for each saved route in SQLite. The web build uses WebAssembly and browser storage. The Android worker opens the same database in its own engine. The UI refreshes queries on resume. A changed pin invalidates affected plans. Refreshes check the previous trip data before writing to avoid overwriting concurrent edits.
 
-# Android device/emulator
-flutter test integration_test -d <device-id>
-```
+Schema version 2 adds an optional intermediate place and minimum break. The migration preserves version 1 trips as journeys with no requested stop. Existing route JSON can lack service identifiers. Those routes require a refresh for live matching. Legacy example routes keep their source label. New installations start empty. The original preferences import remains transactional. For future schema changes, update the migration strategy, run `dart run drift_dev make-migrations`, and verify the checked-in schema and migration tests.
 
-## Web vs Android
+## Release process
 
-Everything runs on web except background work: there is no scheduled nightly
-job and no system notification on web. Settings says so; "Run nightly job now"
-runs the same planning code, saves the routes to the database and shows the
-card text in-app.
-
-## CI/CD
-
-All workflows pin Flutter **3.50.0** (stable, Dart 3.14) and every action by commit SHA. Dependabot
-(`.github/dependabot.yml`) opens weekly PRs for pub, Gradle and GitHub Actions, monthly for the
-`tools/` npm package.
-
-**CI** (`.github/workflows/ci.yml`, on push/PR to `main`; older runs on the same ref are cancelled):
-
-| Job | What it does |
-|---|---|
-| Codegen, format, analyze, unit tests | `pub get --enforce-lockfile`; reruns `build_runner` and fails if generated Drift code differs from what's committed; `dart format` check on hand-written code (page width 120, see `analysis_options.yaml`); `flutter analyze`; `flutter test --coverage` (lcov uploaded as `coverage-lcov`) |
-| Web integration test + web build | Builds `integration_test/app_flow_test.dart` as a web app, runs it in headless Chrome at 320x640 and 390x844 with `tools/run_it_web.js` (exits non-zero unless the log says "All tests passed!"), then `flutter build web` (artifact `web-build`) |
-| Android debug APK | `flutter build apk --debug` (artifact `app-debug-apk`) |
-| Android emulator integration test | KVM-enabled API 34 x86_64 emulator (Nexus 5 profile, 360x640 dp) via `reactivecircus/android-emulator-runner`, runs `flutter test integration_test/app_flow_test.dart` |
-
-The integration test talks to live OpenStreetMap/Nominatim, so a rare red run can be a network
-blip; re-run before digging in.
-
-**Release** (`.github/workflows/release.yml`, on tags `v*`, e.g. `git tag v1.2.0 && git push origin v1.2.0`):
-
-1. Derives `versionName` = `1.2.0` and `versionCode` = `major*10000 + minor*100 + patch` (`10200`) from the tag.
-2. Restores the upload keystore from secrets and builds a **signed** release APK and AAB
-   (`KAL_ROUTE_REQUIRE_RELEASE_SIGNING=true` makes the build fail rather than fall back to the debug key),
-   then checks the signer and version with `apksigner`/`aapt2`.
-3. Creates the GitHub Release with generated notes and attaches `kal-route-vX.Y.Z.apk`, `.aab` and `SHA256SUMS.txt`.
-4. Builds the web app with `--base-href /kal-route/` and deploys it to GitHub Pages:
-   <https://abhranilp1998.github.io/kal-route/>.
+[release.yml](.github/workflows/release.yml) checks approval, the public timetable, analysis and tests before building. A release with automatic tracking also requires the real-time feed probe. On-demand releases require separate approval for the exact tag and leave the default automatic feed empty. Tag versions map to `major * 10000 + minor * 100 + patch`. The workflow verifies the signed APK and bundle, creates checksums, attaches the Android assets to a GitHub Release and deploys the web build under `/kal-route/`. The approval and verification steps are described in [RELEASE_READINESS.md](RELEASE_READINESS.md).
 
 Repository secrets used by the release workflow:
 
@@ -176,7 +99,6 @@ Repository secrets used by the release workflow:
 | `KAL_UPLOAD_STORE_PASSWORD` | keystore password |
 | `KAL_UPLOAD_KEY_ALIAS` | key alias |
 | `KAL_UPLOAD_KEY_PASSWORD` | key password |
-| `MAPS_KEY` *(optional, not set)* | Google Directions key passed as `--dart-define=MAPS_KEY=...`; without it the app uses keyless routing |
 
 **Signing locally.** `android/app/build.gradle.kts` reads signing values from the environment
 (`KAL_ROUTE_KEYSTORE_PATH`, `KAL_ROUTE_KEYSTORE_PASSWORD`, `KAL_ROUTE_KEY_ALIAS`, `KAL_ROUTE_KEY_PASSWORD`)
@@ -191,16 +113,3 @@ keyPassword=...
 
 With neither present, release builds are signed with the debug key so `flutter run --release` still
 works. Gradle must run on JDK 21 (AGP 9 lint needs it); the app bytecode still targets Java 17.
-
-## Known limitations
-
-- Without `MAPS_KEY` routes are example data (labelled). Google transit coverage
-  for Kolkata buses is patchy; walk-only results show an "auto or cab" hint.
-- Flutter 3.47 still prints "plugins that apply Kotlin Gradle Plugin (KGP):
-  workmanager_android". That is a static text scan of the plugin's build.gradle:
-  the plugin only applies KGP when `android.builtInKotlin=false`; this app sets it
-  to `true`, so KGP is not applied at build time. No released or upstream
-  version of workmanager_android removes the line yet (0.10.9 is latest).
-- geolocator_android emits a javac "uses a deprecated API" note from its own
-  Java sources (third-party, not our code).
-- Live trip guidance ("Start trip") is planned for v2.

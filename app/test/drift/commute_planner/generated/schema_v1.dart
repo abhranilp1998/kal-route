@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class Places extends Table with TableInfo {
+class Places extends Table with TableInfo<Places, PlacesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -88,8 +88,38 @@ class Places extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PlacesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlacesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      )!,
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      ),
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
   }
 
   @override
@@ -101,7 +131,251 @@ class Places extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Trips extends Table with TableInfo {
+class PlacesData extends DataClass implements Insertable<PlacesData> {
+  final int id;
+  final String name;
+  final double lat;
+  final double lng;
+  final String? address;
+  final String emoji;
+  final int createdAt;
+  const PlacesData({
+    required this.id,
+    required this.name,
+    required this.lat,
+    required this.lng,
+    this.address,
+    required this.emoji,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['lat'] = Variable<double>(lat);
+    map['lng'] = Variable<double>(lng);
+    if (!nullToAbsent || address != null) {
+      map['address'] = Variable<String>(address);
+    }
+    map['emoji'] = Variable<String>(emoji);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  PlacesCompanion toCompanion(bool nullToAbsent) {
+    return PlacesCompanion(
+      id: Value(id),
+      name: Value(name),
+      lat: Value(lat),
+      lng: Value(lng),
+      address: address == null && nullToAbsent
+          ? const Value.absent()
+          : Value(address),
+      emoji: Value(emoji),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PlacesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlacesData(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lng: serializer.fromJson<double>(json['lng']),
+      address: serializer.fromJson<String?>(json['address']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'lat': serializer.toJson<double>(lat),
+      'lng': serializer.toJson<double>(lng),
+      'address': serializer.toJson<String?>(address),
+      'emoji': serializer.toJson<String>(emoji),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  PlacesData copyWith({
+    int? id,
+    String? name,
+    double? lat,
+    double? lng,
+    Value<String?> address = const Value.absent(),
+    String? emoji,
+    int? createdAt,
+  }) => PlacesData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    address: address.present ? address.value : this.address,
+    emoji: emoji ?? this.emoji,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PlacesData copyWithCompanion(PlacesCompanion data) {
+    return PlacesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      address: data.address.present ? data.address.value : this.address,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacesData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('address: $address, ')
+          ..write('emoji: $emoji, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, lat, lng, address, emoji, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlacesData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.address == this.address &&
+          other.emoji == this.emoji &&
+          other.createdAt == this.createdAt);
+}
+
+class PlacesCompanion extends UpdateCompanion<PlacesData> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<double> lat;
+  final Value<double> lng;
+  final Value<String?> address;
+  final Value<String> emoji;
+  final Value<int> createdAt;
+  const PlacesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.address = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PlacesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required double lat,
+    required double lng,
+    this.address = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : name = Value(name),
+       lat = Value(lat),
+       lng = Value(lng);
+  static Insertable<PlacesData> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<String>? address,
+    Expression<String>? emoji,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (address != null) 'address': address,
+      if (emoji != null) 'emoji': emoji,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PlacesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<double>? lat,
+    Value<double>? lng,
+    Value<String?>? address,
+    Value<String>? emoji,
+    Value<int>? createdAt,
+  }) {
+    return PlacesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      address: address ?? this.address,
+      emoji: emoji ?? this.emoji,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('address: $address, ')
+          ..write('emoji: $emoji, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Trips extends Table with TableInfo<Trips, TripsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -219,8 +493,54 @@ class Trips extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  TripsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TripsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}date'],
+      )!,
+      fromPlaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_place_id'],
+      )!,
+      toPlaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}to_place_id'],
+      )!,
+      arriveBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}arrive_by'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      leaveAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}leave_at'],
+      ),
+      bufferMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}buffer_minutes'],
+      )!,
+      routeJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route_json'],
+      ),
+      routeFetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}route_fetched_at'],
+      ),
+      routeSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route_source'],
+      ),
+    );
   }
 
   @override
@@ -230,6 +550,372 @@ class Trips extends Table with TableInfo {
 
   @override
   bool get dontWriteConstraints => true;
+}
+
+class TripsData extends DataClass implements Insertable<TripsData> {
+  final int id;
+  final int date;
+  final int fromPlaceId;
+  final int toPlaceId;
+  final int arriveBy;
+  final String status;
+  final int? leaveAt;
+  final int bufferMinutes;
+  final String? routeJson;
+  final int? routeFetchedAt;
+  final String? routeSource;
+  const TripsData({
+    required this.id,
+    required this.date,
+    required this.fromPlaceId,
+    required this.toPlaceId,
+    required this.arriveBy,
+    required this.status,
+    this.leaveAt,
+    required this.bufferMinutes,
+    this.routeJson,
+    this.routeFetchedAt,
+    this.routeSource,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date'] = Variable<int>(date);
+    map['from_place_id'] = Variable<int>(fromPlaceId);
+    map['to_place_id'] = Variable<int>(toPlaceId);
+    map['arrive_by'] = Variable<int>(arriveBy);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || leaveAt != null) {
+      map['leave_at'] = Variable<int>(leaveAt);
+    }
+    map['buffer_minutes'] = Variable<int>(bufferMinutes);
+    if (!nullToAbsent || routeJson != null) {
+      map['route_json'] = Variable<String>(routeJson);
+    }
+    if (!nullToAbsent || routeFetchedAt != null) {
+      map['route_fetched_at'] = Variable<int>(routeFetchedAt);
+    }
+    if (!nullToAbsent || routeSource != null) {
+      map['route_source'] = Variable<String>(routeSource);
+    }
+    return map;
+  }
+
+  TripsCompanion toCompanion(bool nullToAbsent) {
+    return TripsCompanion(
+      id: Value(id),
+      date: Value(date),
+      fromPlaceId: Value(fromPlaceId),
+      toPlaceId: Value(toPlaceId),
+      arriveBy: Value(arriveBy),
+      status: Value(status),
+      leaveAt: leaveAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leaveAt),
+      bufferMinutes: Value(bufferMinutes),
+      routeJson: routeJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routeJson),
+      routeFetchedAt: routeFetchedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routeFetchedAt),
+      routeSource: routeSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routeSource),
+    );
+  }
+
+  factory TripsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TripsData(
+      id: serializer.fromJson<int>(json['id']),
+      date: serializer.fromJson<int>(json['date']),
+      fromPlaceId: serializer.fromJson<int>(json['fromPlaceId']),
+      toPlaceId: serializer.fromJson<int>(json['toPlaceId']),
+      arriveBy: serializer.fromJson<int>(json['arriveBy']),
+      status: serializer.fromJson<String>(json['status']),
+      leaveAt: serializer.fromJson<int?>(json['leaveAt']),
+      bufferMinutes: serializer.fromJson<int>(json['bufferMinutes']),
+      routeJson: serializer.fromJson<String?>(json['routeJson']),
+      routeFetchedAt: serializer.fromJson<int?>(json['routeFetchedAt']),
+      routeSource: serializer.fromJson<String?>(json['routeSource']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'date': serializer.toJson<int>(date),
+      'fromPlaceId': serializer.toJson<int>(fromPlaceId),
+      'toPlaceId': serializer.toJson<int>(toPlaceId),
+      'arriveBy': serializer.toJson<int>(arriveBy),
+      'status': serializer.toJson<String>(status),
+      'leaveAt': serializer.toJson<int?>(leaveAt),
+      'bufferMinutes': serializer.toJson<int>(bufferMinutes),
+      'routeJson': serializer.toJson<String?>(routeJson),
+      'routeFetchedAt': serializer.toJson<int?>(routeFetchedAt),
+      'routeSource': serializer.toJson<String?>(routeSource),
+    };
+  }
+
+  TripsData copyWith({
+    int? id,
+    int? date,
+    int? fromPlaceId,
+    int? toPlaceId,
+    int? arriveBy,
+    String? status,
+    Value<int?> leaveAt = const Value.absent(),
+    int? bufferMinutes,
+    Value<String?> routeJson = const Value.absent(),
+    Value<int?> routeFetchedAt = const Value.absent(),
+    Value<String?> routeSource = const Value.absent(),
+  }) => TripsData(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    fromPlaceId: fromPlaceId ?? this.fromPlaceId,
+    toPlaceId: toPlaceId ?? this.toPlaceId,
+    arriveBy: arriveBy ?? this.arriveBy,
+    status: status ?? this.status,
+    leaveAt: leaveAt.present ? leaveAt.value : this.leaveAt,
+    bufferMinutes: bufferMinutes ?? this.bufferMinutes,
+    routeJson: routeJson.present ? routeJson.value : this.routeJson,
+    routeFetchedAt: routeFetchedAt.present
+        ? routeFetchedAt.value
+        : this.routeFetchedAt,
+    routeSource: routeSource.present ? routeSource.value : this.routeSource,
+  );
+  TripsData copyWithCompanion(TripsCompanion data) {
+    return TripsData(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      fromPlaceId: data.fromPlaceId.present
+          ? data.fromPlaceId.value
+          : this.fromPlaceId,
+      toPlaceId: data.toPlaceId.present ? data.toPlaceId.value : this.toPlaceId,
+      arriveBy: data.arriveBy.present ? data.arriveBy.value : this.arriveBy,
+      status: data.status.present ? data.status.value : this.status,
+      leaveAt: data.leaveAt.present ? data.leaveAt.value : this.leaveAt,
+      bufferMinutes: data.bufferMinutes.present
+          ? data.bufferMinutes.value
+          : this.bufferMinutes,
+      routeJson: data.routeJson.present ? data.routeJson.value : this.routeJson,
+      routeFetchedAt: data.routeFetchedAt.present
+          ? data.routeFetchedAt.value
+          : this.routeFetchedAt,
+      routeSource: data.routeSource.present
+          ? data.routeSource.value
+          : this.routeSource,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripsData(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('fromPlaceId: $fromPlaceId, ')
+          ..write('toPlaceId: $toPlaceId, ')
+          ..write('arriveBy: $arriveBy, ')
+          ..write('status: $status, ')
+          ..write('leaveAt: $leaveAt, ')
+          ..write('bufferMinutes: $bufferMinutes, ')
+          ..write('routeJson: $routeJson, ')
+          ..write('routeFetchedAt: $routeFetchedAt, ')
+          ..write('routeSource: $routeSource')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    date,
+    fromPlaceId,
+    toPlaceId,
+    arriveBy,
+    status,
+    leaveAt,
+    bufferMinutes,
+    routeJson,
+    routeFetchedAt,
+    routeSource,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TripsData &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.fromPlaceId == this.fromPlaceId &&
+          other.toPlaceId == this.toPlaceId &&
+          other.arriveBy == this.arriveBy &&
+          other.status == this.status &&
+          other.leaveAt == this.leaveAt &&
+          other.bufferMinutes == this.bufferMinutes &&
+          other.routeJson == this.routeJson &&
+          other.routeFetchedAt == this.routeFetchedAt &&
+          other.routeSource == this.routeSource);
+}
+
+class TripsCompanion extends UpdateCompanion<TripsData> {
+  final Value<int> id;
+  final Value<int> date;
+  final Value<int> fromPlaceId;
+  final Value<int> toPlaceId;
+  final Value<int> arriveBy;
+  final Value<String> status;
+  final Value<int?> leaveAt;
+  final Value<int> bufferMinutes;
+  final Value<String?> routeJson;
+  final Value<int?> routeFetchedAt;
+  final Value<String?> routeSource;
+  const TripsCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.fromPlaceId = const Value.absent(),
+    this.toPlaceId = const Value.absent(),
+    this.arriveBy = const Value.absent(),
+    this.status = const Value.absent(),
+    this.leaveAt = const Value.absent(),
+    this.bufferMinutes = const Value.absent(),
+    this.routeJson = const Value.absent(),
+    this.routeFetchedAt = const Value.absent(),
+    this.routeSource = const Value.absent(),
+  });
+  TripsCompanion.insert({
+    this.id = const Value.absent(),
+    required int date,
+    required int fromPlaceId,
+    required int toPlaceId,
+    required int arriveBy,
+    this.status = const Value.absent(),
+    this.leaveAt = const Value.absent(),
+    this.bufferMinutes = const Value.absent(),
+    this.routeJson = const Value.absent(),
+    this.routeFetchedAt = const Value.absent(),
+    this.routeSource = const Value.absent(),
+  }) : date = Value(date),
+       fromPlaceId = Value(fromPlaceId),
+       toPlaceId = Value(toPlaceId),
+       arriveBy = Value(arriveBy);
+  static Insertable<TripsData> custom({
+    Expression<int>? id,
+    Expression<int>? date,
+    Expression<int>? fromPlaceId,
+    Expression<int>? toPlaceId,
+    Expression<int>? arriveBy,
+    Expression<String>? status,
+    Expression<int>? leaveAt,
+    Expression<int>? bufferMinutes,
+    Expression<String>? routeJson,
+    Expression<int>? routeFetchedAt,
+    Expression<String>? routeSource,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (fromPlaceId != null) 'from_place_id': fromPlaceId,
+      if (toPlaceId != null) 'to_place_id': toPlaceId,
+      if (arriveBy != null) 'arrive_by': arriveBy,
+      if (status != null) 'status': status,
+      if (leaveAt != null) 'leave_at': leaveAt,
+      if (bufferMinutes != null) 'buffer_minutes': bufferMinutes,
+      if (routeJson != null) 'route_json': routeJson,
+      if (routeFetchedAt != null) 'route_fetched_at': routeFetchedAt,
+      if (routeSource != null) 'route_source': routeSource,
+    });
+  }
+
+  TripsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? date,
+    Value<int>? fromPlaceId,
+    Value<int>? toPlaceId,
+    Value<int>? arriveBy,
+    Value<String>? status,
+    Value<int?>? leaveAt,
+    Value<int>? bufferMinutes,
+    Value<String?>? routeJson,
+    Value<int?>? routeFetchedAt,
+    Value<String?>? routeSource,
+  }) {
+    return TripsCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      fromPlaceId: fromPlaceId ?? this.fromPlaceId,
+      toPlaceId: toPlaceId ?? this.toPlaceId,
+      arriveBy: arriveBy ?? this.arriveBy,
+      status: status ?? this.status,
+      leaveAt: leaveAt ?? this.leaveAt,
+      bufferMinutes: bufferMinutes ?? this.bufferMinutes,
+      routeJson: routeJson ?? this.routeJson,
+      routeFetchedAt: routeFetchedAt ?? this.routeFetchedAt,
+      routeSource: routeSource ?? this.routeSource,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<int>(date.value);
+    }
+    if (fromPlaceId.present) {
+      map['from_place_id'] = Variable<int>(fromPlaceId.value);
+    }
+    if (toPlaceId.present) {
+      map['to_place_id'] = Variable<int>(toPlaceId.value);
+    }
+    if (arriveBy.present) {
+      map['arrive_by'] = Variable<int>(arriveBy.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (leaveAt.present) {
+      map['leave_at'] = Variable<int>(leaveAt.value);
+    }
+    if (bufferMinutes.present) {
+      map['buffer_minutes'] = Variable<int>(bufferMinutes.value);
+    }
+    if (routeJson.present) {
+      map['route_json'] = Variable<String>(routeJson.value);
+    }
+    if (routeFetchedAt.present) {
+      map['route_fetched_at'] = Variable<int>(routeFetchedAt.value);
+    }
+    if (routeSource.present) {
+      map['route_source'] = Variable<String>(routeSource.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripsCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('fromPlaceId: $fromPlaceId, ')
+          ..write('toPlaceId: $toPlaceId, ')
+          ..write('arriveBy: $arriveBy, ')
+          ..write('status: $status, ')
+          ..write('leaveAt: $leaveAt, ')
+          ..write('bufferMinutes: $bufferMinutes, ')
+          ..write('routeJson: $routeJson, ')
+          ..write('routeFetchedAt: $routeFetchedAt, ')
+          ..write('routeSource: $routeSource')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

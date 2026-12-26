@@ -30,6 +30,10 @@ val releaseKeyPassword = signingValue("KAL_ROUTE_KEY_PASSWORD", "keyPassword")
 val hasReleaseSigning = releaseStoreFile?.exists() == true &&
     releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 val requireReleaseSigning = System.getenv("KAL_ROUTE_REQUIRE_RELEASE_SIGNING") == "true"
+val deviceTest = System.getenv("KAL_ROUTE_DEVICE_TEST") == "1"
+if (requireReleaseSigning && deviceTest) {
+    throw GradleException("Device test APKs cannot be published")
+}
 if (requireReleaseSigning && !hasReleaseSigning) {
     throw GradleException("KAL_ROUTE_REQUIRE_RELEASE_SIGNING=true but the release keystore/passwords are missing")
 }
@@ -72,8 +76,18 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Keep opt-in hardware tests separate from installed rider data.
+            if (deviceTest) {
+                applicationIdSuffix = ".devicetest"
+            }
+        }
         release {
-            signingConfig = if (hasReleaseSigning) {
+            // Allow small, per-ABI previews without replacing a rider install.
+            signingConfig = if (deviceTest) {
+                applicationIdSuffix = ".devicetest"
+                signingConfigs.getByName("debug")
+            } else if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
                 logger.warn("kal-route: no release keystore configured, signing release build with the debug key")

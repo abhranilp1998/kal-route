@@ -1,3 +1,5 @@
+> Historical v1.1 test record. See [release readiness](RELEASE_READINESS.md) for the current candidate.
+
 # Dry run: Commute Planner v1.1
 
 Run on the box on Sat 14 Nov 2026, 20:05–21:40 IST. Flutter "3.47.7" stable (see note below), Dart 3.14.0, JDK 17,

@@ -24,6 +24,7 @@ class AppColors {
     'FERRY' => ferry,
     'TRAM' => const Color(0xFFB57BFF),
     'WALK' => walk,
+    'BREAK' => amber,
     _ => muted,
   };
 }

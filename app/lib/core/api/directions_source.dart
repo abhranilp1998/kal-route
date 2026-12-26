@@ -1,7 +1,6 @@
 import '../../features/route/data/route_result.dart';
 
-/// Anything that can return transit routes. Implemented by the real Google
-/// [DirectionsClient] and by [MockDirectionsClient] (used when no MAPS_KEY).
+/// Arrive-by routing. Example sources are injected explicitly by tests.
 abstract class DirectionsSource {
   bool get isMock;
 

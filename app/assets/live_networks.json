@@ -1,0 +1,61 @@
+[
+  {
+    "title": "Minneapolis–Saint Paul",
+    "detail": "Metro Transit · Minnesota, USA · Bus & rail",
+    "tags": "US Minneapolis St Paul Minnesota United States Twin Cities",
+    "positions": "https://svc.metrotransit.org/mtgtfs/vehiclepositions.pb",
+    "updates": "https://svc.metrotransit.org/mtgtfs/tripupdates.pb",
+    "source": "https://svc.metrotransit.org/index.html",
+    "credit": "Metro Transit · Metropolitan Council"
+  },
+  {
+    "title": "Malaysia",
+    "detail": "KTMB · Keretapi Tanah Melayu · Rail",
+    "tags": "MY KTM Kuala Lumpur Malaysia",
+    "positions": "https://api.data.gov.my/gtfs-realtime/vehicle-position/ktmb/",
+    "source": "https://developer.data.gov.my/realtime-api/gtfs-realtime",
+    "credit": "KTMB / data.gov.my",
+    "cc": true,
+    "interval": 60
+  },
+  {
+    "title": "Lisbon",
+    "detail": "Carris Metropolitana · Portugal · Bus",
+    "tags": "PT Lisboa Lisbon Portugal",
+    "positions": "https://api.carrismetropolitana.pt/v2/vehicles.pb",
+    "source": "https://github.com/carrismetropolitana/api",
+    "credit": "Carris Metropolitana · TML"
+  },
+  {
+    "title": "Boston",
+    "detail": "MBTA · Massachusetts, USA · Bus & rail",
+    "tags": "US Boston United States",
+    "positions": "https://cdn.mbta.com/realtime/VehiclePositions.pb",
+    "updates": "https://cdn.mbta.com/realtime/TripUpdates.pb",
+    "credit": "Data provided by MassDOT · MBTA",
+    "source": "https://github.com/mbta/gtfs-documentation/blob/master/reference/gtfs-realtime.md",
+    "nativeOnly": true
+  },
+  {
+    "title": "South East Queensland",
+    "detail": "Translink · Queensland, Australia",
+    "tags": "Australia AU Brisbane Gold Coast Sunshine Coast",
+    "positions": "https://gtfsrt.api.translink.com.au/api/realtime/SEQ/VehiclePositions",
+    "updates": "https://gtfsrt.api.translink.com.au/api/realtime/SEQ/TripUpdates",
+    "source": "https://translink.com.au/about-translink/open-data",
+    "credit": "State of Queensland · Translink",
+    "cc": true,
+    "nativeOnly": true
+  },
+  {
+    "title": "Cairns",
+    "detail": "Translink · Queensland, Australia",
+    "tags": "Australia AU Cairns",
+    "positions": "https://gtfsrt.api.translink.com.au/api/realtime/CNS/VehiclePositions",
+    "updates": "https://gtfsrt.api.translink.com.au/api/realtime/CNS/TripUpdates",
+    "source": "https://translink.com.au/about-translink/open-data",
+    "credit": "State of Queensland · Translink",
+    "cc": true,
+    "nativeOnly": true
+  }
+]

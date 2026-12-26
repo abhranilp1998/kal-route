@@ -21,7 +21,7 @@ const out='/workspace/commute-app/screenshots/';
  await p.getByRole('button',{name:/Add place/}).first().click();await p.waitForTimeout(1500);
  await p.getByRole('textbox').first().fill('Office');await p.waitForTimeout(500);
  await p.screenshot({path:out+'06_add_place_sheet.png'});
- await p.getByRole('button',{name:/Pick on map/}).first().click();await p.waitForTimeout(9000);
+ await p.getByRole('button',{name:/Search or pick on map/}).first().click();await p.waitForTimeout(9000);
  await p.screenshot({path:out+'07_map_picker.png'});
  await p.mouse.click(230,36);await p.waitForTimeout(800);await p.keyboard.type('Park Street',{delay:40});await p.keyboard.press('Enter');
  await p.waitForTimeout(5000);

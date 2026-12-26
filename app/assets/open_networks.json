@@ -1,0 +1,659 @@
+[
+  {
+    "title": "Lanka Metro Transit",
+    "detail": "Colombo District · Western Province · LK",
+    "positions": "https://api.transit.seyone.dev/api/v1/realtime/vehicle-positions",
+    "credit": "Lanka Metro Transit",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/mdb-3489",
+    "directory": true
+  },
+  {
+    "title": "STC Società Trasporti Cerignola",
+    "detail": "Cerignola · Apulia · IT",
+    "positions": "https://zibus.superdriver.it/GTFSRT.WebApi/api/gtfs/VehiclePosition/binary",
+    "credit": "STC Società Trasporti Cerignola",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/mdb-3662",
+    "directory": true
+  },
+  {
+    "title": "Zarząd Dróg i Transportu Miejskiego (ZDiTM)",
+    "detail": "Szczecin · West Pomeranian Voivodeship · PL",
+    "positions": "https://www.zditm.szczecin.pl/storage/gtfs/gtfs-rt-vehicles.pb",
+    "credit": "Zarząd Dróg i Transportu Miejskiego (ZDiTM)",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://mobilitydatabase.org/feeds/mdb-1968",
+    "directory": true
+  },
+  {
+    "title": "とさでん交通株式会社",
+    "detail": "Kochi · Kochi Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_TosadenTraffic_Airportbus_vehicle",
+    "credit": "とさでん交通株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-TosadenTraffic-Airportbus-vp",
+    "directory": true
+  },
+  {
+    "title": "とさでん交通株式会社",
+    "detail": "Ino · Kochi Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_TosadenTraffic_Regularbus_vehicle",
+    "credit": "とさでん交通株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-TosadenTraffic-Regularbus-vp",
+    "directory": true
+  },
+  {
+    "title": "万葉線",
+    "detail": "Imizu · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/manyo_line/VehiclePositions.pb",
+    "credit": "万葉線",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-manyosen-manyosen-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Tsu · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/chusei_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancochusei-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Nagoya · Aichi Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/iga_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancoiga-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Kihoku · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/nanki_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancoinanki-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Ise · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/ise_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancoise-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Kanie · Aichi Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/kuwana_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancokuwana-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Matsusaka · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/matsusaka_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancomatsusaka-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Shima · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/shima_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancoshima-vp",
+    "directory": true
+  },
+  {
+    "title": "三重交通",
+    "detail": "Nagoya · Aichi Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/yokkaichi_vpos_update_v2.bin",
+    "credit": "三重交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-mie-kotsu-sancoyokkaichi-vp",
+    "directory": true
+  },
+  {
+    "title": "上信ハイヤー株式会社",
+    "detail": "Fujioka · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_JoshinHire_AllLines_vehicle",
+    "credit": "上信ハイヤー株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-JoshinHire-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "上市町",
+    "detail": "Kamiichi · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/kamiichi-town/VehiclePositions.pb",
+    "credit": "上市町",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kamiichitown-kamiichi-vp",
+    "directory": true
+  },
+  {
+    "title": "京成バス千葉ウエスト株式会社",
+    "detail": "Funabashi · Chiba Prefecture · JP",
+    "positions": "https://s3-ajt-mobusta-gtfs.s3.ap-northeast-1.amazonaws.com/realtime/35/vehicle_position.bin",
+    "credit": "京成バス千葉ウエスト株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-keisei-transitbus-keiseitransitbus-vp",
+    "directory": true
+  },
+  {
+    "title": "京成バス千葉ウエスト株式会社",
+    "detail": "Funabashi · Chiba Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_KeiseiTransitBus_AllLines_vehicle",
+    "credit": "京成バス千葉ウエスト株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-KeiseiTransitBus-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "京福バス株式会社",
+    "detail": "Fukui · Fukui Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_KeifukuBus_keifuku_rosen_vehicle",
+    "credit": "京福バス株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-KeifukuBus-keifuku_rosen-vp",
+    "directory": true
+  },
+  {
+    "title": "仙台市交通局",
+    "detail": "Sendai · Miyagi Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_SendaiMunicipal_bus_realtime_information_vehicle",
+    "credit": "仙台市交通局",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-SendaiMunicipal-bus_realtime_information-vp",
+    "directory": true
+  },
+  {
+    "title": "伊勢市",
+    "detail": "Ise · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/iseshi_vpos_update_v2.bin",
+    "credit": "伊勢市",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-isecity-communitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "入善町",
+    "detail": "Kurobe · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/nyuzen_noran/VehiclePositions.pb",
+    "credit": "入善町",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-nyuzentown-noranmaicar-vp",
+    "directory": true
+  },
+  {
+    "title": "加越能バス",
+    "detail": "Himi · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/kaetsuno_himi/VehiclePositions.pb",
+    "credit": "加越能バス",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kaetsunou-kaetsunouhimi-vp",
+    "directory": true
+  },
+  {
+    "title": "加越能バス",
+    "detail": "Kanazawa · Ishikawa Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/kaetsuno/VehiclePositions.pb",
+    "credit": "加越能バス",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kaetsunou-kaetsunouippan-vp",
+    "directory": true
+  },
+  {
+    "title": "加越能バス",
+    "detail": "Shirakawa · Gifu Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/kaetsuno_sekaiisan/VehiclePositions.pb",
+    "credit": "加越能バス",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kaetsunou-kaetsunousekaiisan-vp",
+    "directory": true
+  },
+  {
+    "title": "南砺市",
+    "detail": "Nanto · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/nanto-city/VehiclePositions.pb",
+    "credit": "南砺市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-nantocity-nanbus-vp",
+    "directory": true
+  },
+  {
+    "title": "合同会社やんばる急行バス",
+    "detail": "Ginowan · Okinawa Prefecture · JP",
+    "positions": "https://gtfs.yanbaru-bus-navi.com/gtfs-rt/yanbaru/vehicle_position.pb",
+    "credit": "合同会社やんばる急行バス",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-yanbaru-expressbus-yanbaru-express-bus-vp",
+    "directory": true
+  },
+  {
+    "title": "土佐市",
+    "detail": "Ino · Kochi Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_TosaCity_AllLines_vehicle",
+    "credit": "土佐市",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-TosaCity-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "土浦市",
+    "detail": "Tsuchiura · Ibaraki Prefecture · JP",
+    "positions": "https://realtime.gtfs.info/tsuchiura/vehicle.pb",
+    "credit": "土浦市",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-tsuchiuracity-tsuchimarubus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山地方鉄道",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/chitetsu/VehiclePositions.pb",
+    "credit": "富山地方鉄道",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-chitetsu-chitetsubus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山地方鉄道",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/chitetsu_tram/VehiclePositions.pb",
+    "credit": "富山地方鉄道",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-chitetsu-chitetsushinaidensha-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-fuchu/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-fuchucommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-horikawaminami/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-horikawaminamicommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Funahashi · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-jojo/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-jojocommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-kureha/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-kurehaikiikibus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-maidohaya/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-maidohayabus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-mizuhashi/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-mizuhashifureaicommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-oyama/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-oyamacommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-yamada/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-yamadacommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山市",
+    "detail": "Toyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/toyama-city-yatsuo/VehiclePositions.pb",
+    "credit": "富山市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyamacity-yatsuocommunitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "富山県朝日町",
+    "detail": "Itoigawa · Niigata Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/asahimachi/VehiclePositions.pb",
+    "credit": "富山県朝日町",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-toyama-asahitown-asahimachibus-vp",
+    "directory": true
+  },
+  {
+    "title": "射水市",
+    "detail": "Imizu · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/imizu-city/VehiclePositions.pb",
+    "credit": "射水市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-imizucity-imizushi-vp",
+    "directory": true
+  },
+  {
+    "title": "小矢部市",
+    "detail": "Oyabe · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/oyabe-city/VehiclePositions.pb",
+    "credit": "小矢部市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-oyabecity-oyabecitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "尾張旭市",
+    "detail": "Nagakute · Aichi Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/owariasahi-city/asapygo/VehiclePositions.pb",
+    "credit": "尾張旭市",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-owariasahicity-communitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "常滑市",
+    "detail": "Tokoname · Aichi Prefecture · JP",
+    "positions": "https://realtime.gtfs.info/gruun/vehicle.pb",
+    "credit": "常滑市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-tokonamecity-Gruun-vp",
+    "directory": true
+  },
+  {
+    "title": "日本中央バス株式会社",
+    "detail": "Nagoya · Aichi Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_NipponChuoBus_Maebashi_Area_vehicle",
+    "credit": "日本中央バス株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-NipponChuoBus-Maebashi_Area-vp",
+    "directory": true
+  },
+  {
+    "title": "杉並区",
+    "detail": "Suginami · Tokyo · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_TokyoSuginamiCity_GreenSlowMobility_vehicle",
+    "credit": "杉並区",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-TokyoSuginamiCity-GreenSlowMobility-vp",
+    "directory": true
+  },
+  {
+    "title": "株式会社タケヤ交通",
+    "detail": "Kawasaki · Miyagi Prefecture · JP",
+    "positions": "https://realtime.gtfs.info/takeyakotsu/vehicle.pb",
+    "credit": "株式会社タケヤ交通",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-takeyakoutu-takeyakotsu-vp",
+    "directory": true
+  },
+  {
+    "title": "株式会社上信観光バス",
+    "detail": "Maebashi · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_JoshinKankoBus_AllLines_vehicle",
+    "credit": "株式会社上信観光バス",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-JoshinKankoBus-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "株式会社群馬バス",
+    "detail": "Annaka · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_GunmaBus_AllLines_vehicle",
+    "credit": "株式会社群馬バス",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-GunmaBus-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "永井運輸株式会社",
+    "detail": "Maebashi · Gunma Prefecture · JP",
+    "positions": "https://nagai.nolbe.net/buslocation/VehiclePosition.pb",
+    "credit": "永井運輸株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-nagai-unyu-Nagaibus-vp",
+    "directory": true
+  },
+  {
+    "title": "永井運輸株式会社",
+    "detail": "Maebashi · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_NagaiTransportation_AllLines_vehicle",
+    "credit": "永井運輸株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-NagaiTransportation-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "清瀬市",
+    "detail": "Tokorozawa · Saitama Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_KiyoseCity_KiyoBus_vehicle",
+    "credit": "清瀬市",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-KiyoseCity-KiyoBus-vp",
+    "directory": true
+  },
+  {
+    "title": "滑川市",
+    "detail": "Namerikawa · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/namerikawa-city/VehiclePositions.pb",
+    "credit": "滑川市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-namerikawacity-norumycar-vp",
+    "directory": true
+  },
+  {
+    "title": "熊本バス",
+    "detail": "Kumamoto · Kumamoto Prefecture · JP",
+    "positions": "https://km.bus-vision.jp/realtime/kumabus_vpos_update.bin",
+    "credit": "熊本バス",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kuma-bus-kuma-bus-vp",
+    "directory": true
+  },
+  {
+    "title": "熊本都市バス",
+    "detail": "Kikuyou · Kumamoto Prefecture · JP",
+    "positions": "https://km.bus-vision.jp/realtime/toshibus_vpos_update.bin",
+    "credit": "熊本都市バス",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kumamoto-toshibus-kumamoto-toshibus-vp",
+    "directory": true
+  },
+  {
+    "title": "熊本電鉄",
+    "detail": "Kikuchi · Kumamoto Prefecture · JP",
+    "positions": "https://km.bus-vision.jp/realtime/dentetsu_vpos_update.bin",
+    "credit": "熊本電鉄",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kumamotodentetsu-kumamotodentetsu-bus-vp",
+    "directory": true
+  },
+  {
+    "title": "産交バス",
+    "detail": "Kumamoto · Kumamoto Prefecture · JP",
+    "positions": "https://km.bus-vision.jp/realtime/sankobus_vpos_update.bin",
+    "credit": "産交バス",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-sankobus-sankobus-vp",
+    "directory": true
+  },
+  {
+    "title": "知多市",
+    "detail": "Agui · Aichi Prefecture · JP",
+    "positions": "https://realtime.gtfs.info/chita/vehicle.pb",
+    "credit": "知多市",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-chitacity-chita-aiaibus-vp",
+    "directory": true
+  },
+  {
+    "title": "砺波市",
+    "detail": "Tonami · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/tonami-city/VehiclePositions.pb",
+    "credit": "砺波市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-tonamicity-tonamishieibasu-vp",
+    "directory": true
+  },
+  {
+    "title": "立山町",
+    "detail": "Tateyama · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/tateyama-town/VehiclePositions.pb",
+    "credit": "立山町",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-tateyamatown-tateyama-vp",
+    "directory": true
+  },
+  {
+    "title": "群馬中央バス株式会社",
+    "detail": "Isesaki · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_GunmachuoBus_AllLines_vehicle",
+    "credit": "群馬中央バス株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-GunmachuoBus-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "菰野町",
+    "detail": "Inabe · Mie Prefecture · JP",
+    "positions": "https://bus-vision.jp/realtime/komono_vpos_update_v2.bin",
+    "credit": "菰野町",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-komonotown-communitybus-vp",
+    "directory": true
+  },
+  {
+    "title": "長野市",
+    "detail": "Nagano · Nagano Prefecture · JP",
+    "positions": "https://realtime.gtfs.info/api/vehicle/F23EA2FD-DAB8-4E7D-AC4F-67E482555472",
+    "credit": "長野市",
+    "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-naganocity-shiei_noriaibus-vp",
+    "directory": true
+  },
+  {
+    "title": "関越交通株式会社",
+    "detail": "Numata · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_Kan_etsuTransportation_AllLines_vehicle",
+    "credit": "関越交通株式会社",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-Kan_etsuTransportation-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "青森市企業局交通部",
+    "detail": "Aomori · Aomori Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_AomoriCity_AllLines_vehicle",
+    "credit": "青森市企業局交通部",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-AomoriCity-AllLines-vp",
+    "directory": true
+  },
+  {
+    "title": "高岡市",
+    "detail": "Takaoka · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/takaoka-city/VehiclePositions.pb",
+    "credit": "高岡市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-takaokacity-koueibus-vp",
+    "directory": true
+  },
+  {
+    "title": "高崎市",
+    "detail": "Fujioka · Gunma Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_TakasakiCity_yosiibus_vehicle",
+    "credit": "高崎市",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-TakasakiCity-yosiibus-vp",
+    "directory": true
+  },
+  {
+    "title": "高知県観光コンベンション協会",
+    "detail": "Kochi · Kochi Prefecture · JP",
+    "positions": "https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_KochiTabi_myyubus_vehicle",
+    "credit": "高知県観光コンベンション協会",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://mobilitydatabase.org/feeds/odpt-KochiTabi-myyubus-vp",
+    "directory": true
+  },
+  {
+    "title": "魚津市",
+    "detail": "Uozu · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/uozu_shimin/VehiclePositions.pb",
+    "credit": "魚津市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-uozucity-junkai-vp",
+    "directory": true
+  },
+  {
+    "title": "魚津市",
+    "detail": "Kurobe · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/uozu_omotenashi/VehiclePositions.pb",
+    "credit": "魚津市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-uozucity-omotenashi-vp",
+    "directory": true
+  },
+  {
+    "title": "黒部市",
+    "detail": "Kurobe · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/kurobe_city_bus/VehiclePositions.pb",
+    "credit": "黒部市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kurobecity-ishida-aimoto-vp",
+    "directory": true
+  },
+  {
+    "title": "黒部市",
+    "detail": "Kurobe · Toyama Prefecture · JP",
+    "positions": "https://gtfs-rt-files.buscatch.jp/toyama/kurobe_shinkansen/VehiclePositions.pb",
+    "credit": "黒部市",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja",
+    "source": "https://mobilitydatabase.org/feeds/jbda-kurobecity-shinkansenikujisen-vp",
+    "directory": true
+  }
+]

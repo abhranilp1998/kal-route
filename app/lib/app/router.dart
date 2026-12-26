@@ -29,7 +29,7 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/route/:id',
-      builder: (c, s) => RouteDetailScreen(tripId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => RouteDetailScreen(tripId: int.tryParse(s.pathParameters['id']!) ?? -1),
     ),
   ],
 );
@@ -58,7 +58,7 @@ class _Shell extends StatelessWidget {
             NavigationDestination(
               icon: Icon(Icons.calendar_today_outlined),
               selectedIcon: Icon(Icons.calendar_today),
-              label: 'Tomorrow',
+              label: 'Plan',
             ),
             NavigationDestination(icon: Icon(Icons.place_outlined), selectedIcon: Icon(Icons.place), label: 'Places'),
             NavigationDestination(icon: Icon(Icons.tune_outlined), selectedIcon: Icon(Icons.tune), label: 'Settings'),

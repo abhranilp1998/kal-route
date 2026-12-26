@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/plan/data/trip.dart' show TripStatus;
+import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
 
@@ -44,7 +45,20 @@ class Trips extends Table {
   /// Best route as JSON (RouteResult.toJson) so the card works offline.
   TextColumn get routeJson => text().nullable()();
   DateTimeColumn get routeFetchedAt => dateTime().nullable()();
-  TextColumn get routeSource => text().nullable()(); // 'google' | 'example'
+  TextColumn get routeSource => text().nullable()(); // 'gtfs' | 'google' | 'example'
+
+  /// These survive pin moves and cache expiry so a replan keeps the stop.
+  @ReferenceName('stoppingTrips')
+  IntColumn get viaPlaceId => integer().nullable().references(Places, #id, onDelete: KeyAction.cascade)();
+  IntColumn get breakMinutes => integer()
+      .withDefault(const Constant(0))
+      .check(
+        const CustomExpression<bool>(
+          '(via_place_id IS NULL AND break_minutes = 0) OR '
+          '(via_place_id IS NOT NULL AND via_place_id NOT IN (from_place_id, to_place_id) '
+          'AND break_minutes BETWEEN 5 AND 120)',
+        ),
+      )();
 }
 
 @DriftDatabase(tables: [Places, Trips])
@@ -55,17 +69,23 @@ class AppDatabase extends _$AppDatabase {
   static const defaultName = 'commute_planner';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    onUpgrade: (m, from, to) async {
-      // Schema history lives in drift_schemas/ (dart run drift_dev make-migrations).
-      // When bumping schemaVersion, add a step here, e.g.
-      //   await m.runMigrationSteps(from: from, to: to, steps: migrationSteps(from1To2: ...));
-      // and regenerate the migration tests in test/drift/.
-    },
+    onUpgrade: (m, from, to) => transaction(
+      () => m.runMigrationSteps(
+        from: from,
+        to: to,
+        steps: migrationSteps(
+          from1To2: (m, schema) async {
+            await m.addColumn(schema.trips, schema.trips.viaPlaceId);
+            await m.addColumn(schema.trips, schema.trips.breakMinutes);
+          },
+        ),
+      ),
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       // Let the background (workmanager) engine and the UI engine share the
