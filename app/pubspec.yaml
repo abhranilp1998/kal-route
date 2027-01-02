@@ -41,7 +41,7 @@ dependencies:
   flutter_local_notifications: ^23.0.2
   google_fonts: ^9.0.0
   intl: ^0.20.3
-  drift: ^2.35.4
+  drift: ^2.36.0
   drift_flutter: ^0.3.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
